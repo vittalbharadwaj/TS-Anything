@@ -61,4 +61,19 @@ An inputs file is an array such as `[{ "target": "scale", "args": [7] }]`. To ca
 
 ## Scope of this phase
 
-Python recording, `diff`, `gate`, and `selftest` are the Phase 1 commands. Bridges, JavaScript sources, agent workflow, and MCP are later work. Go, whole-app migration, and distribution packaging are deferred to v0.2.
+Python and JavaScript unit migration is available. Agent workflows and MCP are later work. Go, whole-app migration, and distribution packaging are deferred to v0.2.
+
+## Unit migration commands
+
+| Command                          | What it does                                                                      |
+| -------------------------------- | --------------------------------------------------------------------------------- |
+| `bridge <repo> <source-file>`    | Creates a unit with TypeScript stubs and local quality configuration              |
+| `enable <pkg>` / `disable <pkg>` | Applies or removes one switch in the original module after gate                   |
+| `fuzz <pkg>`                     | Replays newly generated cases and saves inputs that disagree                      |
+| `bench <pkg>`                    | Measures the median batch time for each implementation, including process startup |
+| `report <pkg>`                   | Writes a Markdown report and pull request card                                    |
+| `map [repo]` / `log [repo]`      | Reads unit status and the append-only audit                                       |
+
+JavaScript supports ESM and CommonJS calls. For a JavaScript test entry script, use `record <pkg> --from-tests -- node tests.mjs`. In-place switching supports named ESM function declarations and CommonJS exports. The Python in-place adapter accepts positional, unaliased JSON data and forwards output and exceptions. Direct record and replay also support the case file's graph values. A switch deploys the compiled revision attested by the gate receipt.
+
+Run `pnpm proof:js` to reproduce the `escape-string-regexp@5.0.0` result. The archive is SHA-256 pinned and can be supplied locally with `ESCAPE_ARCHIVE`.

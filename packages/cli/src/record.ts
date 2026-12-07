@@ -1,4 +1,5 @@
 import { readFile, rm } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { z } from 'zod';
 import {
@@ -14,7 +15,10 @@ import {
   type CaseFile,
   type Input,
 } from '../../core/src/index.js';
-import { pythonRecorder } from '../../recorders/src/index.js';
+import {
+  pythonRecorder,
+  javascriptRecorder,
+} from '../../recorders/src/index.js';
 import {
   jsonFile,
   sourceFingerprint,
@@ -53,7 +57,13 @@ export async function originalOutcomes(
   capture: CaptureOptions,
   tests?: string[],
 ) {
-  const runner = pythonRecorder(project.original, project.config.python);
+  const runner =
+    project.config.language === 'python'
+      ? pythonRecorder(project.original, project.config.python)
+      : javascriptRecorder(
+          project.original,
+          fileURLToPath(new URL('./replay-worker.js', import.meta.url)),
+        );
   const targets = Object.keys(project.config.targets);
   const observations = await runner.record({
     module: project.config.module,
@@ -136,7 +146,7 @@ export async function record(
   }
   const file = caseFileSchema.parse({
     version: 1,
-    recorder: 'python@1',
+    recorder: `${project.config.language}@1`,
     source,
     configuration: project.configuration,
     capture,

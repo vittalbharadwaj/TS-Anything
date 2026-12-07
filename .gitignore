@@ -7,3 +7,8 @@ gate.json
 .replay-*/
 __pycache__/
 *.pyc
+
+audit.jsonl
+.ts-anything-state/
+REPORT.md
+PR-CARD.md

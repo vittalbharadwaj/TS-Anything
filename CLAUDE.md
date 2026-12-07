@@ -8,3 +8,7 @@ Run `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm coverage`, `pnpm selftest`, an
 Update DECISIONS.md and this file at every phase boundary.
 
 The Phase 1 acceptance fixture is `examples/pyhumps/ts-port/humps`. Keep its inputs independent from its TypeScript implementation and reproduce the gate results before changing its status. Start with the replay diff when a port diverges.
+
+## Phase 2
+
+The CLI supports Python and JavaScript unit migration. Keep switch artifacts and audit entries under the target repository's `ts-port/`. Reproduce the JavaScript proof with `pnpm proof:js`. Run the full `pnpm selftest` before changing bridge receipt or state semantics.

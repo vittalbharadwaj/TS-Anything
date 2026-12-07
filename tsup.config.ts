@@ -14,6 +14,7 @@ export default defineConfig(
     },
     {
       entry: ['packages/cli/src/index.ts', 'packages/cli/src/replay-worker.ts'],
+      noExternal: ['zod'],
       outDir: 'packages/cli/dist',
     },
   ].map((config) => ({

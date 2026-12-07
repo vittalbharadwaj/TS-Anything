@@ -28,9 +28,8 @@ import {
 const configSchema = z
   .object({
     source: z.string().min(1),
-    module: z
-      .string()
-      .regex(/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/),
+    language: z.enum(['python', 'javascript']).default('python'),
+    module: z.string().min(1),
     targets: z
       .record(targetSchema, z.array(domainSchema).nullable())
       .refine(
@@ -46,7 +45,18 @@ const configSchema = z
       .default(process.platform === 'win32' ? 'python' : 'python3'),
     casesPerTarget: z.number().int().min(1).max(10_000).default(64),
   })
-  .strict();
+  .strict()
+  .superRefine((config, context) => {
+    if (
+      config.language === 'python' &&
+      !/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/.test(config.module)
+    ) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Invalid Python module name',
+      });
+    }
+  });
 
 export type Project = {
   dir: string;
@@ -103,6 +113,7 @@ const ignored = new Set([
   '__pycache__',
   'coverage',
   'ts-port',
+  '.ts-anything-state',
 ]);
 
 export async function listFiles(root: string): Promise<string[]> {
@@ -128,11 +139,16 @@ export async function listFiles(root: string): Promise<string[]> {
 export async function fingerprint(
   root: string,
   files: string[],
+  switches = new Map<string, string>(),
 ): Promise<string> {
   const entries = await Promise.all(
     files.map(async (file) => [
       relative(root, file).split(sep).join('/'),
-      sha256(await readFile(file)),
+      sha256(
+        switches.has(file)
+          ? (await readFile(file, 'utf8')).replace(switches.get(file) ?? '', '')
+          : await readFile(file),
+      ),
     ]),
   );
   return sha256(canonicalJson(entries));
@@ -140,17 +156,42 @@ export async function fingerprint(
 
 export async function sourceFingerprint(project: Project): Promise<string> {
   const files = await listFiles(project.original);
-  if (!files.some((file) => file.endsWith('.py')))
-    throw new Error('Original source contains no Python files');
-  return fingerprint(project.original, files);
+  const extension =
+    project.config.language === 'python' ? /\.py$/ : /\.[cm]?js$/;
+  if (!files.some((file) => extension.test(file)))
+    throw new Error(
+      `Original source contains no ${project.config.language} files`,
+    );
+  const ports = dirname(project.dir);
+  const switches = new Map<string, string>();
+  for (const unit of await readdir(ports, { withFileTypes: true })) {
+    if (!unit.isDirectory()) continue;
+    const file = join(
+      ports,
+      unit.name,
+      '.ts-anything-state',
+      'activation.json',
+    );
+    const state = await jsonFile(file).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return undefined;
+      throw error;
+    });
+    if (state === undefined) continue;
+    const active = z
+      .object({ file: z.string().min(1), block: z.string().min(1) })
+      .parse(state);
+    const source = resolve(dirname(ports), active.file);
+    if (inside(project.original, source)) switches.set(source, active.block);
+  }
+  return fingerprint(project.original, files, switches);
 }
 
 export async function currentCases(project: Project) {
   const cases = caseFileSchema.parse(
     await jsonFile(join(project.dir, 'cases.json')),
   );
-  if (cases.recorder !== 'python@1')
-    throw new Error('This CLI supports python@1 recordings');
+  if (cases.recorder !== `${project.config.language}@1`)
+    throw new Error('Recording uses a different source plugin');
   if (
     cases.configuration !== project.configuration ||
     cases.source !== (await sourceFingerprint(project))

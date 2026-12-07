@@ -1,0 +1,16 @@
+{
+  "source": "../../upstream",
+  "language": "javascript",
+  "module": "index.js",
+  "targets": {
+    "default": [
+      {
+        "kind": "string",
+        "alphabet": "a0B1! $^.[]|(){}?*+-\\🦉\n\t",
+        "min": 8,
+        "max": 42
+      }
+    ]
+  },
+  "casesPerTarget": 600
+}

@@ -125,7 +125,10 @@ async function quality(project: Project, log: (line: string) => void) {
 
 export async function unitFingerprint(project: Project): Promise<string> {
   const files = (await listFiles(project.dir)).filter(
-    (file) => file !== join(project.dir, 'gate.json'),
+    (file) =>
+      !['gate.json', 'REPORT.md', 'PR-CARD.md'].some(
+        (name) => file === join(project.dir, name),
+      ),
   );
   const repo = dirname(dirname(project.dir));
   const inheritedConfig =

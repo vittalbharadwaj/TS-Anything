@@ -6,3 +6,8 @@ coverage/
 **/gate.json
 
 tests/fixtures/graph.json
+
+**/audit.jsonl
+**/.ts-anything-state/
+**/REPORT.md
+**/PR-CARD.md

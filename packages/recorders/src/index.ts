@@ -1,6 +1,6 @@
 import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { execa } from 'execa';
 import { z } from 'zod';
 import {
@@ -19,6 +19,8 @@ async function sandboxCommand(
   python: string,
   cwd: string,
   scratch: string | undefined,
+  extra: string[] = [],
+  node = false,
 ): Promise<{ command: string; args: string[] }> {
   if (process.platform === 'linux') {
     const runtime = await realpath(python).catch(() => '');
@@ -62,11 +64,16 @@ async function sandboxCommand(
         '--tmpfs',
         '/tmp',
         ...bindings,
+        ...extra.flatMap((path) => ['--ro-bind', path, path]),
+        '--setenv',
+        'TS_ANYTHING_ORIGINAL',
+        '1',
         '--ro-bind',
         cwd,
         cwd,
         '--chdir',
         cwd,
+        ...(node ? ['/usr/bin/prlimit', '--cpu=15:15', '--'] : []),
         python,
       ],
     };
@@ -110,6 +117,7 @@ export function pythonRecorder(cwd: string, executable: string): Recorder {
         PATH: process.env.PATH,
         SystemRoot: process.env.SystemRoot,
         PYTHONHASHSEED: '0',
+        TS_ANYTHING_ORIGINAL: '1',
         PYTHONIOENCODING: 'utf-8',
         TZ: 'UTC',
       };
@@ -151,6 +159,58 @@ export function pythonRecorder(cwd: string, executable: string): Recorder {
             cause: error,
           });
         }
+      } finally {
+        if (scratch) await rm(scratch, { recursive: true, force: true });
+      }
+    },
+  };
+}
+
+export function javascriptRecorder(cwd: string, worker: string): Recorder {
+  return {
+    async record(request) {
+      const entry = await realpath(resolve(cwd, request.module));
+      const rel = relative(cwd, entry);
+      if (rel.startsWith('..') || isAbsolute(rel))
+        throw new Error('JavaScript entry must be within the source tree');
+      const scratch =
+        request.capture.sandbox && process.platform === 'darwin'
+          ? await mkdtemp(join(tmpdir(), 'ts-anything-capture-'))
+          : undefined;
+      try {
+        const launch = request.capture.sandbox
+          ? await sandboxCommand(
+              process.execPath,
+              cwd,
+              scratch,
+              [dirname(worker)],
+              true,
+            )
+          : { command: process.execPath, args: [] };
+        const result = await execa(launch.command, [...launch.args, worker], {
+          cwd,
+          input: JSON.stringify({
+            entry,
+            inputs: request.inputs,
+            capture: request.capture,
+            targets: request.targets,
+            observations: true,
+            ...(request.tests ? { tests: request.tests } : {}),
+          }),
+          timeout: 30_000,
+          maxBuffer: 64 * 1024 * 1024,
+          reject: false,
+          env: {
+            TS_ANYTHING_ORIGINAL: '1',
+            TZ: 'UTC',
+            ...(scratch ? { TMPDIR: scratch } : {}),
+          },
+        });
+        if (result.failed || result.stderr)
+          throw new Error(
+            `${request.capture.sandbox ? 'Sandboxed ' : ''}JavaScript recording failed: ${result.stderr || result.shortMessage}`,
+          );
+        return observations.parse(JSON.parse(result.stdout));
       } finally {
         if (scratch) await rm(scratch, { recursive: true, force: true });
       }

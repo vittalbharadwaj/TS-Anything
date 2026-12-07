@@ -18,3 +18,13 @@ The gate requires replay, fresh generated probes when generation is configured, 
 The proof uses a pinned release rather than a synthetic imitation of a third-party library. It applies the same declared inputs to each of the ten public exports, checks recording reproducibility, then gates the independently written TypeScript implementation with a separate seed. The core coverage runner and TypeScript ESLint parser are approved development dependencies.
 
 Linux and macOS use separate OS isolation adapters. The Cloud workspace has bubblewrap installed but denies user namespace setup. Its proof run uses regular recording, and a separate negative check verifies that requesting isolation stops recording in this environment.
+
+## Phase 2 acceptance criteria
+
+- Record the pinned third-party JavaScript package `escape-string-regexp@5.0.0` and check its archive SHA-256 before executing it. Require at least 500 distinct cases, identical bytes on a second capture, and a passing TypeScript gate. Exercise JavaScript test-suite capture separately.
+- Exercise Python and JavaScript bridge scaffolds on executable fixtures. A scaffold must fail gate. A completed, gated port must switch through the original entry point, preserve output and errors, and restore the original file byte-for-byte on disable. Refuse stale or missing gate evidence and modified switch blocks.
+- Measure original and port end-to-end latency from repeated calls. Plant a slower port and require the measured report to label it slower. Require fuzz to detect an error on an input outside the recording and persist a reproducible case.
+- Generate a map and Markdown and PR reports from current evidence. A changed port must be shown as stale. Verify audit entries append across recording, gates, benchmarks, fuzz failures, and switches.
+- Build, lint, tests, selftest, and core coverage above 85% must pass before Phase 3. Record the observed outputs and make a conventional commit.
+
+Phase 2 evidence on Linux and Node 22: JavaScript matched 609/609 recorded and 32/32 fresh cases. Python regression proof matched 1,150/1,150 recorded and 320/320 fresh cases. Two bridge fixtures each rejected 12/12 planted fuzz failures and refused a stale switch. The deliberately delayed 9-case port measured 319.848 ms versus 107.825 ms for the original over three batches. The audit test retained 18 events. Core line coverage was 99.56%, and 13/13 Vitest tests and the full selftest passed.
