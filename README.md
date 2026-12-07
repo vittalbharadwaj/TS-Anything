@@ -77,3 +77,16 @@ Python and JavaScript unit migration is available. Agent workflows and MCP are l
 JavaScript supports ESM and CommonJS calls. For a JavaScript test entry script, use `record <pkg> --from-tests -- node tests.mjs`. In-place switching supports named ESM function declarations and CommonJS exports. The Python in-place adapter accepts positional, unaliased JSON data and forwards output and exceptions. Direct record and replay also support the case file's graph values. A switch deploys the compiled revision attested by the gate receipt.
 
 Run `pnpm proof:js` to reproduce the `escape-string-regexp@5.0.0` result. The archive is SHA-256 pinned and can be supplied locally with `ESCAPE_ARCHIVE`.
+
+## Work with a coding agent
+
+```sh
+pnpm ts-anything analyze /path/to/repo
+pnpm ts-anything profile /path/to/repo -- python workload.py
+pnpm ts-anything rules /path/to/repo --add "Preserve the public error type"
+pnpm ts-anything go --repo /path/to/repo --agent "your-local-agent" -- python workload.py
+```
+
+`analyze` parses source files without loading the application. `profile` executes the supplied workload and reports measured in-repository function time. `go` selects a sampled export, scaffolds and records it, sends each agent round the current prompt and corrections, and switches it on only after a passing gate. Provide `--domains` or `--inputs` when a generator cannot be inferred safely from a signature. The default cap is three rounds. When an agent command is absent, `go` saves the prompt to the unit.
+
+`setup [repo]` adds the local stdio MCP server to project configuration for Claude Code, Codex, Cursor, Gemini CLI, and OpenCode. Use `--client` to select one. `mcp` starts the server directly and `doctor` checks runtimes and OS sandbox availability.

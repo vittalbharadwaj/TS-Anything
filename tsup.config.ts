@@ -22,7 +22,13 @@ export default defineConfig(
     clean: true,
     format: ['esm'],
     target: 'node20',
-    external: ['typescript', 'zod', 'execa', 'commander'],
+    external: [
+      'typescript',
+      'zod',
+      'execa',
+      'commander',
+      '@modelcontextprotocol/sdk',
+    ],
     sourcemap: true,
   })),
 );

@@ -28,3 +28,13 @@ Linux and macOS use separate OS isolation adapters. The Cloud workspace has bubb
 - Build, lint, tests, selftest, and core coverage above 85% must pass before Phase 3. Record the observed outputs and make a conventional commit.
 
 Phase 2 evidence on Linux and Node 22: JavaScript matched 609/609 recorded and 32/32 fresh cases. Python regression proof matched 1,150/1,150 recorded and 320/320 fresh cases. Two bridge fixtures each rejected 12/12 planted fuzz failures and refused a stale switch. The deliberately delayed 9-case port measured 319.848 ms versus 107.825 ms for the original over three batches. The audit test retained 18 events. Core line coverage was 99.56%, and 13/13 Vitest tests and the full selftest passed.
+
+## Phase 3 acceptance criteria
+
+- Analyze a repository with a module that throws on import. Produce stable unit, dependency, and risk results without executing that module.
+- Detect an exercised function in a real CPU workload and reject an unsuccessful or unsupported workload without scaffolding a unit.
+- Run an agent fixture that produces an incorrect port and then fixes it. Require the first gate to fail, the second to pass, and enable only after the passing gate. Show that an exhausted one-round run leaves callers on the original. Apply a persisted correction to every generated prompt.
+- Connect an MCP SDK client over stdio, list tools, run static analysis, and require a failing gate to return an MCP error. Generate and check all five client configurations while preserving existing entries. Doctor must distinguish usable runtimes from unavailable sandbox isolation.
+- Build, lint, tests, all cumulative selftests, and core coverage above 85% must pass before Phase 4.
+
+Phase 3 evidence on Linux: static analysis returned identical plans without importing the planted failing module. Python measured 600 compute calls and 45.443 ms self time. A separate Node 20 run collected 38 in-repository samples and 77.228 ms self time. The workflow rejected round 1, enabled after round 2, and left the exhausted fixture untouched. Five client configurations passed the conflict and repeatability checks. A real SDK client listed 15 MCP tools and received a failing gate as an MCP error. Build, lint, 13/13 tests, all cumulative selftests, and 99.56% core line coverage passed.

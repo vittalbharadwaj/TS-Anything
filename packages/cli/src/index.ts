@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 import { basename, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Command } from 'commander';
 import { describeMismatch, optionsSchema } from '../../core/src/index.js';
+import { analyze, profile } from './analysis.js';
+import { doctor, setup } from './setup.js';
+import { go, rules } from './workflow.js';
 import { audit, auditLog } from './audit.js';
 import { disable, enable, scaffold } from './bridge.js';
 import {
@@ -15,6 +19,7 @@ import { gate } from './gate.js';
 import { currentCases, openProject, packageDirectory } from './project.js';
 import { record } from './record.js';
 import { replay } from './replay.js';
+import { phase3Selftest } from './phase3-selftest.js';
 import { phase2Selftest } from './phase2-selftest.js';
 import { selftest } from './selftest.js';
 
@@ -145,9 +150,15 @@ program
 program
   .command('selftest')
   .description('Check that deliberately incorrect ports are rejected')
-  .action(async () => {
-    await selftest(console.log);
-    await phase2Selftest(console.log);
+  .option('--phase <number>', 'run only one phase during development')
+  .action(async (options: { phase?: string }) => {
+    if (options.phase && !['1', '2', '3'].includes(options.phase))
+      throw new Error('Choose selftest phase 1, 2, or 3');
+    if (!options.phase || options.phase === '1') await selftest(console.log);
+    if (!options.phase || options.phase === '2')
+      await phase2Selftest(console.log);
+    if (!options.phase || options.phase === '3')
+      await phase3Selftest(console.log);
   });
 
 const unit = async (pkg: string) => openProject(await packageDirectory(pkg));
@@ -236,6 +247,85 @@ program
   .action(async (repo?: string) => {
     for (const item of await auditLog(resolve(repo ?? '.')))
       console.log(JSON.stringify(item));
+  });
+
+const cli = fileURLToPath(new URL('./index.js', import.meta.url));
+program
+  .command('analyze <repo>')
+  .description('Build a ranked migration plan from source syntax')
+  .action(async (repo: string) =>
+    console.log(JSON.stringify(await analyze(repo), null, 2)),
+  );
+program
+  .command('profile <repo> [workload...]')
+  .description('Profile a local Node or Python workload after --')
+  .action(async (repo: string, workload: string[]) =>
+    console.log(JSON.stringify(await profile(repo, workload), null, 2)),
+  );
+program
+  .command('rules [repo]')
+  .description('Read or add persistent agent corrections')
+  .option('--add <rule>')
+  .action(async (repo: string | undefined, options: { add?: string }) =>
+    console.log(
+      JSON.stringify(await rules(resolve(repo ?? '.'), options.add), null, 2),
+    ),
+  );
+program
+  .command('go [workload...]')
+  .description(
+    'Profile, record, run the agent, verify, and enable one portable unit',
+  )
+  .option('--repo <repo>', 'repository directory', '.')
+  .option(
+    '--agent <command>',
+    'local command which accepts the prompt on stdin',
+  )
+  .option('--rounds <count>', 'maximum agent rounds', '3')
+  .option('--domains <path>', 'JSON input domains by export')
+  .option('--inputs <path>', 'additional input case file')
+  .action(
+    async (
+      workload: string[],
+      options: {
+        repo: string;
+        agent?: string;
+        rounds: string;
+        domains?: string;
+        inputs?: string;
+      },
+    ) => {
+      await go(
+        options.repo,
+        workload,
+        { ...options, rounds: integer(options.rounds, 1, 20) },
+        console.log,
+      );
+    },
+  );
+program
+  .command('setup [repo]')
+  .description('Configure supported project-local MCP clients')
+  .option(
+    '--client <client>',
+    'claude, codex, cursor, gemini, opencode, or all',
+    'all',
+  )
+  .action(async (repo: string | undefined, options: { client: string }) => {
+    console.log(
+      (await setup(resolve(repo ?? '.'), options.client, cli)).join('\n'),
+    );
+  });
+program
+  .command('doctor')
+  .description('Check runtimes and sandbox backends')
+  .action(async () => console.log(JSON.stringify(await doctor(), null, 2)));
+program
+  .command('mcp')
+  .description('Start the local stdio Model Context Protocol server')
+  .action(async () => {
+    const { serveMcp } = await import('../../mcp/src/index.js');
+    await serveMcp(cli);
   });
 
 program.parseAsync().catch((error: unknown) => {

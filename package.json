@@ -19,6 +19,7 @@
     "proof:js": "node scripts/proof-js.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "commander": "^13.1.0",
     "execa": "^9.6.0",
     "zod": "^3.25.0"

@@ -12,3 +12,7 @@ The Phase 1 acceptance fixture is `examples/pyhumps/ts-port/humps`. Keep its inp
 ## Phase 2
 
 The CLI supports Python and JavaScript unit migration. Keep switch artifacts and audit entries under the target repository's `ts-port/`. Reproduce the JavaScript proof with `pnpm proof:js`. Run the full `pnpm selftest` before changing bridge receipt or state semantics.
+
+## Phase 3
+
+Use `analyze` to inspect source, then use `profile` with an actual workload. Keep user corrections in `ts-port/rules.json`. A local agent receives the prompt on stdin, plus `TS_ANYTHING_UNIT`, `TS_ANYTHING_ROUND`, and `TS_ANYTHING_PROMPT`. Every switch must originate from a passing gate. Use `selftest --phase 3` to isolate workflow and MCP tests during development.
