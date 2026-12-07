@@ -12,7 +12,7 @@ import {
 } from '../../core/src/index.js';
 import { listFiles, type Project } from './project.js';
 
-export function sourceFiles(project: Project): Promise<string[]> {
+export function sourceFiles(project: Pick<Project, 'dir'>): Promise<string[]> {
   return listFiles(join(project.dir, 'src')).then((files) =>
     files.filter((file) => /\.m?ts$/.test(file) && !/\.d\.m?ts$/.test(file)),
   );
@@ -23,7 +23,7 @@ function outputName(file: string): string {
 }
 
 export async function buildPort(
-  project: Project,
+  project: Pick<Project, 'dir' | 'entry'>,
   scratch: string,
 ): Promise<string> {
   await writeFile(join(scratch, 'package.json'), '{"type":"module"}');

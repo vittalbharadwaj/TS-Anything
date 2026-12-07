@@ -11,3 +11,6 @@ tests/fixtures/graph.json
 **/.ts-anything-state/
 **/REPORT.md
 **/PR-CARD.md
+
+**/app-cases.json
+**/.replay-*/

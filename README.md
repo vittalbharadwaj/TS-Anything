@@ -61,7 +61,7 @@ An inputs file is an array such as `[{ "target": "scale", "args": [7] }]`. To ca
 
 ## Scope of this phase
 
-Python and JavaScript unit migration is available. Agent workflows and MCP are later work. Go, whole-app migration, and distribution packaging are deferred to v0.2.
+Python and JavaScript unit migration, agent workflows, MCP, and CLI and HTTP application migration are available. Go and release packaging are part of the final phase.
 
 ## Unit migration commands
 
@@ -90,3 +90,27 @@ pnpm ts-anything go --repo /path/to/repo --agent "your-local-agent" -- python wo
 `analyze` parses source files without loading the application. `profile` executes the supplied workload and reports measured in-repository function time. `go` selects a sampled export, scaffolds and records it, sends each agent round the current prompt and corrections, and switches it on only after a passing gate. Provide `--domains` or `--inputs` when a generator cannot be inferred safely from a signature. The default cap is three rounds. When an agent command is absent, `go` saves the prompt to the unit.
 
 `setup [repo]` adds the local stdio MCP server to project configuration for Claude Code, Codex, Cursor, Gemini CLI, and OpenCode. Use `--client` to select one. `mcp` starts the server directly and `doctor` checks runtimes and OS sandbox availability.
+
+## Move a whole application
+
+Create `<repo>/ts-port/<app>/app.json` with a `kind` of `cli` or `http` and an `original` executable and argument array. The command runs from `source`, which defaults to the repository root. HTTP originals listen on the loopback port supplied in `PORT` or `TS_ANYTHING_PORT`. Each isolated recording has its own `TS_ANYTHING_STATE` directory.
+
+```sh
+pnpm ts-anything app record /path/to/ts-port/app --inputs scenarios.json
+pnpm ts-anything app front-door /path/to/ts-port/app
+pnpm ts-anything app wire /path/to/ts-port/app 'GET /items'
+pnpm ts-anything app replay /path/to/ts-port/app
+pnpm ts-anything obligations /path/to/repo --check
+pnpm ts-anything app lift /path/to/ts-port/app
+```
+
+Implement the generated `src/app.ts` handler before wiring it. CLI cases supply argv and optional base64 stdin. HTTP cases supply a method, local path, headers, and optional base64 body. `app front-door --serve` runs the same routing logic for live traffic. When a route is wired, the request executes only in that handler. Before lift, an unwired request uses the original.
+
+Use `--effects http,smtp` to capture HTTP calls and SMTP messages with local fixtures, and `--db-dump <command>` to compare exact bytes after each interaction. `app drift` reruns the original against the baseline. Lift requires a current, fully matching replay with zero fallback, passing source and quality checks, and obligation coverage or an ADR-backed waiver. Each obligation family requires an explicit attestation. Static inventory is approximate and the attestation records the reviewer’s assessment of completeness.
+
+| Application         | Exchanges matched | Fallback before lift  |
+| ------------------- | ----------------: | --------------------- |
+| is-docker 3.0.0 CLI |             3 / 3 | 3 / 3 → 0 / 3         |
+| HTTP ledger service |             5 / 5 | 5 / 5 → 3 / 5 → 0 / 5 |
+
+Run `pnpm proof:apps` for the pinned is-docker CLI and the HTTP ledger proof. The proof checks progressive routing, earlier lift refusal, deliberate drift, and execution after removing each original entry point.

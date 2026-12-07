@@ -13,7 +13,11 @@ export default defineConfig(
       dts: true,
     },
     {
-      entry: ['packages/cli/src/index.ts', 'packages/cli/src/replay-worker.ts'],
+      entry: [
+        'packages/cli/src/index.ts',
+        'packages/cli/src/replay-worker.ts',
+        'packages/cli/src/app-worker.ts',
+      ],
       noExternal: ['zod'],
       outDir: 'packages/cli/dist',
     },

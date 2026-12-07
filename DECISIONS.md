@@ -38,3 +38,12 @@ Phase 2 evidence on Linux and Node 22: JavaScript matched 609/609 recorded and 3
 - Build, lint, tests, all cumulative selftests, and core coverage above 85% must pass before Phase 4.
 
 Phase 3 evidence on Linux: static analysis returned identical plans without importing the planted failing module. Python measured 600 compute calls and 45.443 ms self time. A separate Node 20 run collected 38 in-repository samples and 77.228 ms self time. The workflow rejected round 1, enabled after round 2, and left the exhausted fixture untouched. Five client configurations passed the conflict and repeatability checks. A real SDK client listed 15 MCP tools and received a failing gate as an MCP error. Build, lint, 13/13 tests, all cumulative selftests, and 99.56% core line coverage passed.
+
+## Phase 4 acceptance criteria
+
+- Run an actual published CLI executable from a versioned, SHA-256-checked source archive, and a small HTTP service over loopback. Record real exit codes, output bytes, HTTP status, headers, and bodies. Show exact before-and-after fallback counts and require zero fallback before lift. Run a lifted entry with the original entry point removed.
+- Capture HTTP and SMTP calls to local fixtures and each post-interaction database dump. A port that changes any one of those obligations must fail replay even if the client-facing response matches.
+- Refuse early lift, stale evidence, unresolved obligation families, and tampered or unmatched wiring. Require explicit attestations or waivers with ADR files. Detect original drift independently of the TypeScript route table.
+- Build, lint, tests, cumulative selftest, and core coverage above 85% must pass before Phase 5. Keep command-by-command proof reproducible from the checkout.
+
+Phase 4 proof on Linux: the pinned is-docker CLI matched 3/3 exchanges as fallback fell from 3/3 to 0/3. The HTTP ledger matched 5/5 exchanges as fallback fell from 5/5 to 3/5 to 0/5. The lifted CLI reproduced exit code 2 and the lifted HTTP server served a real request with their original entry points removed. Replay rejected separate HTTP, SMTP, and database mutations. Drift detected the changed original response. Lift rejected fallback, stale evidence, and missing obligation decisions.

@@ -48,7 +48,7 @@ function recordedValues(cases: Case[]): Set<Primitive> {
 }
 
 export async function checkSource(
-  project: Project,
+  project: Pick<Project, 'dir'>,
   cases: Case[],
 ): Promise<void> {
   const expected = recordedValues(cases);

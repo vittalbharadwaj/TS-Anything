@@ -34,7 +34,7 @@ function requireMatch(diff: Diff, label: string) {
 }
 
 async function tool(
-  project: Project,
+  project: Pick<Project, 'dir'>,
   label: string,
   packageName: string,
   entry: string,
@@ -60,7 +60,10 @@ async function tool(
     );
 }
 
-async function quality(project: Project, log: (line: string) => void) {
+export async function quality(
+  project: Pick<Project, 'dir'>,
+  log: (line: string) => void,
+) {
   const configPath = join(project.dir, 'tsconfig.json');
   await access(configPath);
   const parsed = ts.getParsedCommandLineOfConfigFile(

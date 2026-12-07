@@ -3,6 +3,19 @@ import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Command } from 'commander';
 import { describeMismatch, optionsSchema } from '../../core/src/index.js';
+import {
+  appReplayLine,
+  commitLift,
+  currentAppReplay,
+  defaultAppHandler,
+  recordApp,
+  replayApp,
+  scaffoldApp,
+  serveApp,
+  wireApp,
+} from './app.js';
+import { openApp, runOptions } from './app-model.js';
+import { appObligations, decide, obligations } from './obligations.js';
 import { analyze, profile } from './analysis.js';
 import { doctor, setup } from './setup.js';
 import { go, rules } from './workflow.js';
@@ -15,12 +28,14 @@ import {
   migrationMap,
   report,
 } from './operations.js';
-import { gate } from './gate.js';
+import { gate, quality } from './gate.js';
 import { currentCases, openProject, packageDirectory } from './project.js';
 import { record } from './record.js';
 import { replay } from './replay.js';
+import { phase4Selftest } from './phase4-selftest.js';
 import { phase3Selftest } from './phase3-selftest.js';
 import { phase2Selftest } from './phase2-selftest.js';
+import { checkSource } from './source-checks.js';
 import { selftest } from './selftest.js';
 
 const program = new Command()
@@ -152,13 +167,15 @@ program
   .description('Check that deliberately incorrect ports are rejected')
   .option('--phase <number>', 'run only one phase during development')
   .action(async (options: { phase?: string }) => {
-    if (options.phase && !['1', '2', '3'].includes(options.phase))
-      throw new Error('Choose selftest phase 1, 2, or 3');
+    if (options.phase && !['1', '2', '3', '4'].includes(options.phase))
+      throw new Error('Choose selftest phase 1, 2, 3, or 4');
     if (!options.phase || options.phase === '1') await selftest(console.log);
     if (!options.phase || options.phase === '2')
       await phase2Selftest(console.log);
     if (!options.phase || options.phase === '3')
       await phase3Selftest(console.log);
+    if (!options.phase || options.phase === '4')
+      await phase4Selftest(console.log);
   });
 
 const unit = async (pkg: string) => openProject(await packageDirectory(pkg));
@@ -327,6 +344,124 @@ program
     const { serveMcp } = await import('../../mcp/src/index.js');
     await serveMcp(cli);
   });
+
+const app = program
+  .command('app')
+  .description('Record and migrate a whole CLI or HTTP app');
+const appPackage = async (pkg: string) => openApp(await packageDirectory(pkg));
+app
+  .command('record <pkg>')
+  .requiredOption('--inputs <path>')
+  .option('--effects <kinds>', 'http,smtp')
+  .option(
+    '--db-dump <command>',
+    'local command that writes the state dump to stdout',
+  )
+  .action(
+    async (
+      pkg: string,
+      options: { inputs: string; effects?: string; dbDump?: string },
+    ) => {
+      const count = await recordApp(
+        await appPackage(pkg),
+        options.inputs,
+        runOptions.parse({
+          effects: options.effects
+            ? [...new Set(options.effects.split(','))]
+            : [],
+          dbDump: options.dbDump,
+        }),
+      );
+      console.log(`Recorded ${count} app exchanges`);
+    },
+  );
+app
+  .command('front-door <pkg> [args...]')
+  .option('--serve', 'run the generated front door')
+  .option('--port <port>', 'loopback HTTP port, or 0 for a free port', '0')
+  .action(
+    async (
+      pkg: string,
+      args: string[],
+      options: { serve?: boolean; port: string },
+    ) => {
+      const target = await appPackage(pkg);
+      if (options.serve) {
+        await serveApp(
+          target,
+          args,
+          integer(options.port, 0, 65535),
+          console.log,
+        );
+      } else {
+        await scaffoldApp(target);
+        console.log('Created TypeScript front door under src/');
+      }
+    },
+  );
+app
+  .command('wire <pkg> <selector>')
+  .option('--handler <file>', 'TypeScript handler path', defaultAppHandler)
+  .option('--remove', 'remove this route from the front door')
+  .action(
+    async (
+      pkg: string,
+      selector: string,
+      options: { handler: string; remove?: boolean },
+    ) => {
+      await wireApp(
+        await appPackage(pkg),
+        selector,
+        options.handler,
+        options.remove,
+      );
+      console.log(options.remove ? 'Removed app route' : 'Wired app route');
+    },
+  );
+for (const action of ['replay', 'drift'] as const) {
+  app.command(`${action} <pkg>`).action(async (pkg: string) => {
+    const result = await replayApp(await appPackage(pkg), action === 'drift');
+    console.log(
+      action === 'drift'
+        ? `${result.matched}/${result.total} original app exchanges matched`
+        : appReplayLine(result),
+    );
+    for (const difference of result.differences.slice(0, 12))
+      console.error(difference);
+    if (result.differences.length) process.exitCode = 1;
+  });
+}
+app.command('lift <pkg>').action(async (pkg: string) => {
+  const target = await appPackage(pkg);
+  const evidence = await currentAppReplay(target);
+  const report = await obligations(target);
+  if (report.blockers.length) throw new Error(report.blockers.join('\n'));
+  await checkSource(target, []);
+  await quality(target, console.log);
+  await commitLift(target, evidence.revision);
+  console.log(`Lifted TypeScript app · ${appReplayLine(evidence)}`);
+});
+const obligationCommand = program
+  .command('obligations <target>')
+  .option('--check', 'fail on uncovered or unattested obligations')
+  .action(async (target: string, options: { check?: boolean }) => {
+    const reports = await appObligations(resolve(target));
+    console.log(JSON.stringify(reports, null, 2));
+    if (options.check && reports.some((report) => report.blockers.length))
+      process.exitCode = 1;
+  });
+for (const kind of ['attest', 'waive'] as const) {
+  obligationCommand
+    .command(`${kind} <pkg> <subject>`)
+    .requiredOption('--reason <reason>')
+    .action(
+      async (pkg: string, subject: string, options: { reason: string }) => {
+        console.log(
+          await decide(await appPackage(pkg), kind, subject, options.reason),
+        );
+      },
+    );
+}
 
 program.parseAsync().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : String(error));

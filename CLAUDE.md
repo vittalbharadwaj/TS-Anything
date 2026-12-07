@@ -16,3 +16,7 @@ The CLI supports Python and JavaScript unit migration. Keep switch artifacts and
 ## Phase 3
 
 Use `analyze` to inspect source, then use `profile` with an actual workload. Keep user corrections in `ts-port/rules.json`. A local agent receives the prompt on stdin, plus `TS_ANYTHING_UNIT`, `TS_ANYTHING_ROUND`, and `TS_ANYTHING_PROMPT`. Every switch must originate from a passing gate. Use `selftest --phase 3` to isolate workflow and MCP tests during development.
+
+## Phase 4
+
+Whole-app recordings are protocol fixtures for a real CLI or HTTP server. Keep routing, evidence, and ADRs with the app under `ts-port/`. Rebuild after changing transport code and run `pnpm proof:apps`. Preserve fallback counts and compare response, effect, and database data before allowing lift.

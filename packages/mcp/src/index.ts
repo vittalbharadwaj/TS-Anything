@@ -105,5 +105,30 @@ export async function serveMcp(cli: string) {
     },
     () => shell(['doctor']),
   );
+  for (const action of ['replay', 'drift'] as const) {
+    server.registerTool(
+      `app_${action}`,
+      { description: `Run app ${action} locally`, inputSchema: { pkg: path } },
+      ({ pkg }) => shell(['app', action, resolve(pkg)]),
+    );
+  }
+  server.registerTool(
+    'obligations',
+    {
+      description: 'List app obligation evidence',
+      inputSchema: { repo: path },
+      annotations: { readOnlyHint: true },
+    },
+    ({ repo }) => shell(['obligations', resolve(repo)]),
+  );
+  server.registerTool(
+    'obligations_check',
+    {
+      description: 'Check for unresolved app obligations',
+      inputSchema: { repo: path },
+      annotations: { readOnlyHint: true },
+    },
+    ({ repo }) => shell(['obligations', resolve(repo), '--check']),
+  );
   await server.connect(new StdioServerTransport());
 }
