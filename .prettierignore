@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+**/dist/
+coverage/
+**/upstream/
+**/cases.json
+**/gate.json
+
+tests/fixtures/graph.json

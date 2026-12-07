@@ -1,0 +1,36 @@
+{
+  "name": "ts-anything-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.15.1",
+  "engines": {
+    "node": "^20.19 || >=22.12"
+  },
+  "scripts": {
+    "build": "tsup && tsc --noEmit",
+    "lint": "eslint . --max-warnings 0 && prettier . --check",
+    "format": "prettier . --write",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "selftest": "node packages/cli/dist/index.js selftest",
+    "ts-anything": "node packages/cli/dist/index.js",
+    "proof": "node scripts/proof.mjs"
+  },
+  "dependencies": {
+    "commander": "^13.1.0",
+    "execa": "^9.6.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.29.7",
+    "@types/node": "^20.19.0",
+    "@typescript-eslint/parser": "^8.44.0",
+    "@vitest/coverage-v8": "^3.2.4",
+    "eslint": "^9.36.0",
+    "prettier": "^3.6.2",
+    "tsup": "^8.5.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

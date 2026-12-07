@@ -1,0 +1,64 @@
+# ts-anything
+
+Move a Python utility to TypeScript with a replayable record of how the original behaves. Capture its output and edge cases while it still runs, then show exactly where a candidate port disagrees. Your coding agent writes the TypeScript. The tool gives it concrete failures to fix and gives reviewers a repeatable acceptance check.
+
+## Run the Python proof
+
+Use Node 20.19+ or 22.12+, pnpm 10, Python 3.10+, and `curl` and `tar` to fetch and unpack the proof fixture.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm proof
+pnpm selftest
+```
+
+The proof downloads the SHA-256-pinned source archive for [pyhumps 3.8.0](https://pypi.org/project/pyhumps/3.8.0/), a 288-line Python package. Its TypeScript port implements all ten public exports. The runner records the same corpus twice, requires byte-identical recordings, compares the port, then runs the gate against the recording and fresh inputs. Set `PYHUMPS_ARCHIVE=/path/to/pyhumps-3.8.0.tar.gz` to use a local archive. The recorder and gate operate locally with zero telemetry.
+
+## Results
+
+| Source                                | Status            | Recorded calls | Fresh gate probes |
+| ------------------------------------- | ----------------- | -------------: | ----------------: |
+| pyhumps 3.8.0, all ten public exports | Verified on Linux |  1,150 / 1,150 |         320 / 320 |
+
+The recordings include 760 seeded cases and 390 curated calls. Two captures produced identical case files. `selftest` confirms that both diff and gate reject ten deliberate behavior changes and that gate rejects seven additional quality failures. Test-suite capture is exercised separately with a Python unittest fixture. The pyhumps proof uses generated and supplied inputs.
+
+The Cloud host blocks bubblewrap namespace setup. On that host, `--sandbox` exits with an error before running the original. Successful Linux sandboxing and the macOS backend still need platform verification.
+
+## Port one of your own modules
+
+Create `<repo>/ts-port/<unit>/ts-anything.json` and the TypeScript file `<repo>/ts-port/<unit>/src/port.ts`. The selected Python and TypeScript modules export functions of the same names. For example, a repository with `original/converter.py` and a `scale` function can use this configuration.
+
+```json
+{
+  "source": "../../original",
+  "module": "converter",
+  "port": "src/port.ts",
+  "casesPerTarget": 64,
+  "targets": {
+    "scale": [{ "kind": "integer", "min": -100, "max": 100 }]
+  }
+}
+```
+
+Each target lists a domain for each positional parameter. Supported domains are an integer range, a string alphabet and length range, or `{ "kind": "pick", "values": [...] }`. An empty array generates calls with no parameters. A `null` domain uses only supplied or test-suite cases. The unit needs a strict `tsconfig.json` that includes its implementation, an ESLint flat config available to the unit, and a Vitest suite.
+
+```sh
+pnpm ts-anything record /path/to/repo/ts-port/unit --inputs ./inputs.json --pin-clock
+pnpm ts-anything diff /path/to/repo/ts-port/unit
+pnpm ts-anything gate /path/to/repo/ts-port/unit
+```
+
+An inputs file is an array such as `[{ "target": "scale", "args": [7] }]`. To capture calls made by the original's test suite, use `record <pkg> --from-tests -- python -m unittest discover` or another Python module or script supported by the interpreter configured for the unit. Add `--messages` when error text is part of the API contract. Error types and both output streams are always compared. Each successful gate writes a content-bound `gate.json` alongside `cases.json`.
+
+## Verification scope
+
+- Case files preserve graphs, including cycles and aliases, and distinguish null, undefined, NaN, signed zero, and BigInt. They also support timezone-aware millisecond dates, bytes, maps, and sets. Python has no undefined value. Python set ordering follows the capture runtime. String-key dictionaries follow JavaScript property enumeration rules. Tuples are represented as arrays.
+- Graphs exclude functions, class instances, accessors, symbols, sparse arrays, and opaque runtime handles. Python maps and sets must have hashable decoded keys or members. A TypeScript implementation belongs under `src/` and is loaded as ESM.
+- Test capture instruments configured synchronous module exports. Test setup, external processes, keyword-only calls, and asynchronous activity outside the call are outside the replay model. Unit replay compares returns, thrown error types, and per-call output. Native writes that bypass Node's streams fail the replay protocol.
+- Clock pinning covers wall-clock timestamps and the shared `random.random()` / `Math.random()` stream. OS entropy, monotonic clocks, third-party random generators, and scheduling can still vary. The result covers the cases exercised against the specific revisions. The source check detects common forms of pasted answers and the gate probes additional inputs when the generator can supply them.
+- The tool executes the source, candidate, and local quality configuration. Use trusted projects. `record --sandbox` requires bubblewrap on Linux or sandbox-exec on macOS and fails closed on backend errors. It applies a read-only source mount or write restrictions, network isolation, and CPU and wall-clock limits to Python recording. For a sandboxed recording the gate also requires isolation for fresh Python probes. TypeScript replay and quality commands run as local subprocesses.
+
+## Scope of this phase
+
+Python recording, `diff`, `gate`, and `selftest` are the Phase 1 commands. Bridges, JavaScript sources, agent workflow, and MCP are later work. Go, whole-app migration, and distribution packaging are deferred to v0.2.

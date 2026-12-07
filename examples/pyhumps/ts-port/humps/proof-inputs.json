@@ -1,0 +1,67 @@
+[
+  "",
+  "passport_id",
+  "--foo---bar__",
+  "__",
+  " foo  Bar \t",
+  "transactionStatus",
+  "HTTPHeader",
+  "XML2Request",
+  "XMLHttpRequest",
+  "SQL99",
+  "foo12BAR",
+  "xYz",
+  "🦉_nest",
+  "123",
+  "٣٢",
+  "straße_name",
+  "ÉCOLE",
+  "𐐨_header",
+  "keyspace",
+  "a\u001cb",
+  "﻿Header",
+  "dash--firstName",
+  "camel_éclair",
+  "word-2-id",
+  "x_-__A",
+  "One--Two",
+  "under__Score_12",
+  null,
+  true,
+  false,
+  123,
+  -51,
+  17.25,
+  [],
+  {},
+  [
+    "keep_me",
+    {
+      "home_address": [
+        {
+          "zip_code": 12
+        }
+      ]
+    },
+    null
+  ],
+  {
+    "display_name": "some_Name",
+    "DisplayName": "second",
+    "HTTPStatus": 204
+  },
+  {
+    "42": 3,
+    "RowID": {
+      "nested-key": true
+    },
+    "_meta_": [1, 2]
+  },
+  {
+    "__proto__": {
+      "private_name": 1
+    },
+    "constructor": 2,
+    "city-code": 4
+  }
+]

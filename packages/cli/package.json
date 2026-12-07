@@ -1,0 +1,9 @@
+{
+  "name": "ts-anything",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "ts-anything": "./dist/index.js"
+  }
+}

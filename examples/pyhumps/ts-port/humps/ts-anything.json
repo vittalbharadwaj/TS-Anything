@@ -1,0 +1,87 @@
+{
+  "source": "../../upstream",
+  "module": "humps",
+  "casesPerTarget": 76,
+  "targets": {
+    "camelize": [
+      {
+        "kind": "string",
+        "alphabet": "aabbccdeeffghijjkllmmnnoopqrrssttuuvvxyzABCDEFGHIJKLMNOPQRSTUVWXYZ___---0123456789 éçßñΓ𐐨",
+        "min": 5,
+        "max": 48
+      }
+    ],
+    "decamelize": [
+      {
+        "kind": "string",
+        "alphabet": "aabbccdeeffghijjkllmmnnoopqrrssttuuvvxyzABCDEFGHIJKLMNOPQRSTUVWXYZ___---0123456789 éçßñΓ𐐨",
+        "min": 5,
+        "max": 48
+      }
+    ],
+    "dekebabize": [
+      {
+        "kind": "string",
+        "alphabet": "aabbccdeeffghijjkllmmnnoopqrrssttuuvvxyzABCDEFGHIJKLMNOPQRSTUVWXYZ___---0123456789 éçßñΓ𐐨",
+        "min": 5,
+        "max": 48
+      }
+    ],
+    "depascalize": [
+      {
+        "kind": "string",
+        "alphabet": "aabbccdeeffghijjkllmmnnoopqrrssttuuvvxyzABCDEFGHIJKLMNOPQRSTUVWXYZ___---0123456789 éçßñΓ𐐨",
+        "min": 5,
+        "max": 48
+      }
+    ],
+    "is_camelcase": [
+      {
+        "kind": "string",
+        "alphabet": "aabbccdeeffghijjkllmmnnoopqrrssttuuvvxyzABCDEFGHIJKLMNOPQRSTUVWXYZ___---0123456789 éçßñΓ𐐨",
+        "min": 5,
+        "max": 48
+      }
+    ],
+    "is_kebabcase": [
+      {
+        "kind": "string",
+        "alphabet": "aabbccdeeffghijjkllmmnnoopqrrssttuuvvxyzABCDEFGHIJKLMNOPQRSTUVWXYZ___---0123456789 éçßñΓ𐐨",
+        "min": 5,
+        "max": 48
+      }
+    ],
+    "is_pascalcase": [
+      {
+        "kind": "string",
+        "alphabet": "aabbccdeeffghijjkllmmnnoopqrrssttuuvvxyzABCDEFGHIJKLMNOPQRSTUVWXYZ___---0123456789 éçßñΓ𐐨",
+        "min": 5,
+        "max": 48
+      }
+    ],
+    "is_snakecase": [
+      {
+        "kind": "string",
+        "alphabet": "aabbccdeeffghijjkllmmnnoopqrrssttuuvvxyzABCDEFGHIJKLMNOPQRSTUVWXYZ___---0123456789 éçßñΓ𐐨",
+        "min": 5,
+        "max": 48
+      }
+    ],
+    "kebabize": [
+      {
+        "kind": "string",
+        "alphabet": "aabbccdeeffghijjkllmmnnoopqrrssttuuvvxyzABCDEFGHIJKLMNOPQRSTUVWXYZ___---0123456789 éçßñΓ𐐨",
+        "min": 5,
+        "max": 48
+      }
+    ],
+    "pascalize": [
+      {
+        "kind": "string",
+        "alphabet": "aabbccdeeffghijjkllmmnnoopqrrssttuuvvxyzABCDEFGHIJKLMNOPQRSTUVWXYZ___---0123456789 éçßñΓ𐐨",
+        "min": 5,
+        "max": 48
+      }
+    ]
+  }
+}
