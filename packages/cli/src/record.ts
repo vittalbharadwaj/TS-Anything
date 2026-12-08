@@ -103,6 +103,7 @@ export async function record(
   capture: CaptureOptions,
   inputsPath?: string,
   tests?: string[],
+  checkStability = false,
 ): Promise<CaseFile> {
   const source = await sourceFingerprint(project);
   const regular = generated(
@@ -124,6 +125,23 @@ export async function record(
     capture,
     tests,
   );
+  if (checkStability) {
+    const repeat = await originalOutcomes(
+      project,
+      [...regular, ...given],
+      capture,
+      tests,
+    );
+    if (repeat.length !== observations.length)
+      throw new Error('Unstable original: capture length changed');
+    const mismatch = observations.findIndex(
+      (item, i) => canonicalJson(item) !== canonicalJson(repeat[i]),
+    );
+    if (mismatch >= 0)
+      throw new Error(
+        `Unstable original on repeat capture at call ${mismatch + 1}`,
+      );
+  }
   const cases = observations.map((observation, index) => {
     const origin: Case['origin'] =
       index < regular.length

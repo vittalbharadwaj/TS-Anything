@@ -32,3 +32,7 @@ Run the v0.2 proofs with Python 3.12+, a supported Node and Go, after building o
 Use `python3 proofs/v02/measure.py` to reproduce physical line counts. Identify shared TypeScript and generated code in reports. Label a wrapper Tested even after its gate passes.
 
 Verified requires a 3,000+ line third-party project, an agent-authored port implementation, and no built-in algorithm delegation. Generated translations count as Tested.
+
+## v0.2 hardening
+
+Run `pnpm selftest --phase B` to exercise the mutation gates, recorder failures and adversarial source checks. Run the cumulative selftest before committing the phase. Use `record --check-stability` when repeat execution of the original and any supplied tests is appropriate. The original runs twice and may repeat side effects. Use `pnpm coverage` for the per-file and per-package Vitest report.

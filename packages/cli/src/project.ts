@@ -1,5 +1,7 @@
-import { randomUUID } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
 import {
+  open,
   readFile,
   readdir,
   realpath,
@@ -73,7 +75,25 @@ export function inside(parent: string, path: string): boolean {
 }
 
 export async function jsonFile(path: string): Promise<unknown> {
-  return JSON.parse(await readFile(path, 'utf8')) as unknown;
+  const file = await open(path, 'r');
+  const limit = 256 * 1024 * 1024;
+  try {
+    if ((await file.stat()).size > limit)
+      throw new Error('JSON exceeds 256 MiB');
+    const chunks: Buffer[] = [];
+    let bytes = 0;
+    for (;;) {
+      const chunk = Buffer.allocUnsafe(64 * 1024);
+      const { bytesRead } = await file.read(chunk);
+      if (!bytesRead) break;
+      bytes += bytesRead;
+      if (bytes > limit) throw new Error('JSON exceeds 256 MiB');
+      chunks.push(chunk.subarray(0, bytesRead));
+    }
+    return JSON.parse(Buffer.concat(chunks, bytes).toString('utf8')) as unknown;
+  } finally {
+    await file.close();
+  }
 }
 
 export async function packageDirectory(pkg: string): Promise<string> {
@@ -142,16 +162,18 @@ export async function fingerprint(
   files: string[],
   switches = new Map<string, string>(),
 ): Promise<string> {
-  const entries = await Promise.all(
-    files.map(async (file) => [
+  const entries = [];
+  for (const file of files) {
+    const marker = switches.get(file);
+    const hash = createHash('sha256');
+    if (marker !== undefined)
+      hash.update((await readFile(file, 'utf8')).replace(marker, ''));
+    else for await (const chunk of createReadStream(file)) hash.update(chunk);
+    entries.push([
       relative(root, file).split(sep).join('/'),
-      sha256(
-        switches.has(file)
-          ? (await readFile(file, 'utf8')).replace(switches.get(file) ?? '', '')
-          : await readFile(file),
-      ),
-    ]),
-  );
+      hash.digest('hex'),
+    ]);
+  }
   return sha256(canonicalJson(entries));
 }
 

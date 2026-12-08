@@ -4,7 +4,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { execa } from 'execa';
 import { z } from 'zod';
 
-export async function serveMcp(cli: string) {
+export function createMcpServer(cli: string) {
   const server = new McpServer({ name: 'ts-anything', version: '0.1.0' });
   async function shell(args: string[]) {
     const result = await execa(process.execPath, [cli, ...args], {
@@ -130,5 +130,9 @@ export async function serveMcp(cli: string) {
     },
     ({ repo }) => shell(['obligations', resolve(repo), '--check']),
   );
-  await server.connect(new StdioServerTransport());
+  return server;
+}
+
+export async function serveMcp(cli: string) {
+  await createMcpServer(cli).connect(new StdioServerTransport());
 }

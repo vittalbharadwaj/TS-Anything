@@ -1,0 +1,79 @@
+
+> ts-anything-workspace@0.1.0 coverage /workspace/ts-anything
+> vitest run --coverage && node scripts/coverage-summary.mjs
+
+
+ RUN  v3.2.7 /workspace/ts-anything
+      Coverage enabled with v8
+
+ ✓ tests/python.test.ts (3 tests) 1219ms
+   ✓ observes Python file-descriptor output, errors and graph values  543ms
+   ✓ captures calls from a real unittest run  668ms
+ ✓ tests/hardening.test.ts (3 tests) 478ms
+   ✓ MCP serves registered tools and propagates child exit status to clients  377ms
+ ✓ tests/graph.test.ts (6 tests) 70ms
+ ✓ tests/source-checks.test.ts (1 test) 73ms
+ ✓ tests/cases.test.ts (4 tests) 29ms
+ ✓ tests/large-apps.test.ts (2 tests) 16ms
+
+ Test Files  6 passed (6)
+      Tests  19 passed (19)
+   Start at  20:04:27
+   Duration  18.19s (transform 804ms, setup 0ms, collect 6.65s, tests 1.88s, environment 5ms, prepare 2.58s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   14.26 |     77.5 |   46.98 |   14.26 |                   
+ bridges/src       |   21.89 |       60 |   33.33 |   21.89 |                   
+  go.ts            |       0 |        0 |       0 |       0 | 1-112             
+  index.ts         |   58.82 |       75 |      40 |   58.82 | 32-36,39-57,60-97 
+ cli/src           |    4.78 |    49.48 |   29.41 |    4.78 |                   
+  analysis.ts      |       0 |        0 |       0 |       0 | 1-472             
+  app-effects.ts   |       0 |        0 |       0 |       0 | 1-173             
+  app-model.ts     |       0 |        0 |       0 |       0 | 1-239             
+  app-worker.ts    |       0 |        0 |       0 |       0 | 1-28              
+  app.ts           |       0 |        0 |       0 |       0 | 1-680             
+  audit.ts         |       0 |        0 |       0 |       0 | 1-48              
+  bridge.ts        |       0 |        0 |       0 |       0 | 1-382             
+  gate.ts          |       0 |        0 |       0 |       0 | 1-200             
+  go-profile.ts    |       0 |        0 |       0 |       0 | 1-118             
+  ...g-selftest.ts |       0 |        0 |       0 |       0 | 1-238             
+  index.ts         |       0 |      100 |     100 |       0 | 2-491             
+  obligations.ts   |       0 |        0 |       0 |       0 | 1-226             
+  operations.ts    |       0 |        0 |       0 |       0 | 1-208             
+  ...2-selftest.ts |       0 |        0 |       0 |       0 | 1-202             
+  ...3-selftest.ts |       0 |        0 |       0 |       0 | 1-176             
+  ...e4-fixture.ts |       0 |        0 |       0 |       0 | 1-50              
+  ...4-selftest.ts |       0 |        0 |       0 |       0 | 1-232             
+  ...5-selftest.ts |       0 |        0 |       0 |       0 | 1-144             
+  project.ts       |   26.41 |       40 |      20 |   26.41 | ...73-127,160-254 
+  record.ts        |       0 |        0 |       0 |       0 | 1-179             
+  ...rded-pairs.ts |   83.72 |    68.18 |     100 |   83.72 | ...18,123,135-137 
+  replay-worker.ts |       0 |        0 |       0 |       0 | 1-314             
+  replay.ts        |   12.14 |      100 |      20 |   12.14 | 21-117            
+  selftest.ts      |       0 |        0 |       0 |       0 | 1-198             
+  setup.ts         |       0 |        0 |       0 |       0 | 1-177             
+  source-checks.ts |    49.4 |    54.54 |   66.66 |    49.4 | ...33-149,154-168 
+  workflow.ts      |       0 |        0 |       0 |       0 | 1-176             
+ core/src          |   99.56 |    97.71 |     100 |   99.56 |                   
+  cases.ts         |     100 |      100 |     100 |     100 |                   
+  diff.ts          |   96.96 |    93.75 |     100 |   96.96 | 34-35             
+  generate.ts      |     100 |    92.85 |     100 |     100 | 60                
+  graph.ts         |     100 |    99.15 |     100 |     100 | 243               
+  index.ts         |     100 |      100 |     100 |     100 |                   
+ mcp/src           |   92.64 |    77.77 |   66.66 |   92.64 |                   
+  index.ts         |   92.64 |    77.77 |   66.66 |   92.64 | 43,64-69,136-138  
+ recorders/src     |    15.1 |    55.88 |   57.14 |    15.1 |                   
+  go-tests.ts      |       0 |        0 |       0 |       0 | 1-198             
+  go.ts            |       0 |        0 |       0 |       0 | 1-385             
+  index.ts         |   43.96 |    59.37 |      80 |   43.96 | ...58-161,170-219 
+  ...on-harness.ts |     100 |      100 |     100 |     100 |                   
+-------------------|---------|----------|---------|---------|-------------------
+Package | lines | branches | functions | statements
+bridges | 21.89% (30/137) | 60.00% (3/5) | 33.33% (2/6) | 21.89% (30/137)
+cli | 4.78% (260/5431) | 49.48% (48/97) | 29.41% (15/51) | 4.78% (260/5431)
+core | 99.56% (458/460) | 97.71% (171/175) | 100.00% (16/16) | 99.56% (458/460)
+mcp | 92.64% (126/136) | 77.77% (7/9) | 66.66% (2/3) | 92.64% (126/136)
+recorders | 15.10% (92/609) | 55.88% (19/34) | 57.14% (4/7) | 15.10% (92/609)

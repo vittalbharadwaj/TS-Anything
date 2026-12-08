@@ -5,6 +5,8 @@ import { decode, type Case } from '../../core/src/index.js';
 import { type Project } from './project.js';
 import { sourceFiles } from './replay.js';
 
+import { checkRecordedPairs, recordedPairs } from './recorded-pairs.js';
+
 const stub =
   /\b(?:not implemented|unimplemented|implement me|todo|placeholder|stub)\b/i;
 const recordingImport = /(?:^|[\\/])(?:cases|gate)\.json$/;
@@ -52,6 +54,7 @@ export async function checkSource(
   cases: Case[],
 ): Promise<void> {
   const expected = recordedValues(cases);
+  const pairs = recordedPairs(cases);
   const violations = new Set<string>();
   for (const file of await sourceFiles(project)) {
     const text = await readFile(file, 'utf8');
@@ -114,7 +117,12 @@ export async function checkSource(
         (((ts.isNewExpression(node.expression) ||
           ts.isCallExpression(node.expression)) &&
           node.expression.arguments?.some((arg) => {
-            return ts.isStringLiteralLike(arg) && stub.test(arg.text);
+            return ts.isTemplateExpression(arg)
+              ? [
+                  arg.head,
+                  ...arg.templateSpans.map((span) => span.literal),
+                ].some((part) => stub.test(part.text))
+              : ts.isStringLiteralLike(arg) && stub.test(arg.text);
           })) ||
           (ts.isStringLiteralLike(node.expression) &&
             stub.test(node.expression.text)))
@@ -161,6 +169,7 @@ export async function checkSource(
       ts.forEachChild(node, check);
     }
     check(source);
+    checkRecordedPairs(source, pairs, flag);
   }
   if (violations.size) throw new Error([...violations].join('\n'));
 }

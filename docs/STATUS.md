@@ -38,6 +38,20 @@ The successful local npm dry run used `npm publish --dry-run --access public --p
 
 The upstream hashes and URLs are defined beside the proof commands in scripts/. GitHub Actions declares Linux, macOS, and Windows jobs for Node 20 and 22. The checks below distinguish published pipeline configuration from observed execution.
 
+## v0.2 hardening on Linux
+
+All three correct clock ports matched 16/16 calls. The targeted run rejected 12 behavior mutations per language (36 total) and four additional JavaScript implementations that passed recorded replay. See the [hardening results and reproduction commands](runs/phase-b.md).
+
+| Package   | Covered lines | Line coverage |
+| --------- | ------------: | ------------: |
+| bridges   |        30/137 |        21.89% |
+| cli       |     260/5,431 |         4.78% |
+| core      |       458/460 |        99.56% |
+| mcp       |       126/136 |        92.64% |
+| recorders |        92/609 |        15.10% |
+
+These are Vitest V8 measurements. CLI selftest and proof subprocesses run separately. [Per-file coverage and package totals](runs/b-coverage.log)
+
 ## Not verified
 
 | Target                                 | Current scope and exact check                                                                                                                                                                                                                                                                                                          |

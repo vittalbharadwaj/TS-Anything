@@ -1,0 +1,32 @@
+
+> ts-anything-workspace@0.1.0 test /workspace/ts-anything
+> vitest run --reporter=verbose
+
+
+ RUN  v3.2.7 /workspace/ts-anything
+
+ ✓ tests/python.test.ts > observes Python file-descriptor output, errors and graph values 1504ms
+ ✓ tests/python.test.ts > captures calls from a real unittest run 1103ms
+ ✓ tests/python.test.ts > requires sandbox startup and never falls back after a backend failure 7ms
+ ✓ tests/hardening.test.ts > matches decoded answers to recorded keys and leaves unrelated lookup data alone 23ms
+ ✓ tests/hardening.test.ts > bridge refuses stale replacements and retains the last accepted source 50ms
+ ✓ tests/hardening.test.ts > MCP serves registered tools and propagates child exit status to clients 353ms
+ ✓ tests/source-checks.test.ts > parameter properties initialize state and empty ordinary methods still fail 71ms
+ ✓ tests/cases.test.ts > validates revisions, target arguments, duplicate IDs and message settings 24ms
+ ✓ tests/cases.test.ts > constructs stable IDs that distinguish repeated observations 1ms
+ ✓ tests/cases.test.ts > generates bounded and reproducible inputs in stable target order 5ms
+ ✓ tests/cases.test.ts > reports a minimal mismatch for each failing case 2ms
+ ✓ tests/graph.test.ts > wire values > preserves special numbers, null, undefined, dates, bytes, collections and aliases 61ms
+ ✓ tests/graph.test.ts > wire values > preserves property order and handles prototype-shaped keys safely 5ms
+ ✓ tests/graph.test.ts > wire values > matches the language-agnostic graph golden file 15ms
+ ✓ tests/graph.test.ts > wire values > rejects malformed wire shapes, numbers, references and duplicate keys 8ms
+ ✓ tests/graph.test.ts > wire values > rejects values whose meaning would be lost 5ms
+ ✓ tests/graph.test.ts > wire values > normalizes schema keys without sorting array entries 0ms
+ ✓ tests/large-apps.test.ts > a malformed range takes precedence over a missing file 3ms
+ ✓ tests/large-apps.test.ts > Base58Check preserves leading zero bytes and rejects a bad checksum 6ms
+
+ Test Files  6 passed (6)
+      Tests  19 passed (19)
+   Start at  20:04:02
+   Duration  18.27s (transform 1.57s, setup 0ms, collect 8.15s, tests 3.32s, environment 5ms, prepare 2.52s)
+

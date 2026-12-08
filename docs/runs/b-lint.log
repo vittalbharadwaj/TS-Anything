@@ -1,0 +1,6 @@
+
+> ts-anything-workspace@0.1.0 lint /workspace/ts-anything
+> eslint . --max-warnings 0 && prettier . --check
+
+Checking formatting...
+All matched files use Prettier code style!

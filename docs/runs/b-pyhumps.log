@@ -1,0 +1,15 @@
+
+> ts-anything-workspace@0.1.0 proof /workspace/ts-anything
+> node scripts/proof.mjs
+
+Recorded 1150 cases (760 generated, 390 given, 0 from tests)
+Recorded 1150 cases (760 generated, 390 given, 0 from tests)
+Reproducible recording · 1150 distinct calls across 10 exports
+1150/1150 recorded cases matched
+PASS recorded replay 1150/1150
+PASS source checks (any, suppressions, stubs, recorded-answer literals)
+PASS fresh generated replay 320/320
+PASS tsc --noEmit
+PASS ESLint
+PASS Vitest
+PASS gate

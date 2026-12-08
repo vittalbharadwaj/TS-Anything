@@ -12,7 +12,7 @@
     "lint": "eslint . --max-warnings 0 && prettier . --check",
     "format": "prettier . --write",
     "test": "vitest run",
-    "coverage": "vitest run --coverage",
+    "coverage": "vitest run --coverage && node scripts/coverage-summary.mjs",
     "selftest": "node packages/cli/dist/index.js selftest",
     "ts-anything": "node packages/cli/dist/index.js",
     "proof": "node scripts/proof.mjs",

@@ -70,3 +70,12 @@ The release workflow uses explicit dispatch. Pushing source to GitHub runs CI wi
 Phase A passed on Linux. Python Snowball, JavaScript pako, Go Snowball and the additional Go Brotli adapter matched 12,176, 10,064, 18,264 and 5,064 recorded calls respectively. Both application proofs matched 5,000 exchanges, reached zero fallback and ran after the original entry was removed. Label mixed or native-backed codec proofs Tested. Report authored TypeScript separately from generated translation output and identify shared runtime code. Build, lint, 16 Vitest tests, 99.56% core line coverage and the cumulative selftest passed. See [Phase A runs](docs/runs/phase-a.md).
 
 The clarified authorship rule excludes mechanically translated implementations from Verified. All three languages are Tested. See the compiler provenance in docs/STATUS.md.
+
+## v0.2 Phase B acceptance criteria
+
+- Reject at least 30 behavior mutations using actual gates across Python, JavaScript and Go, with a passing control for each.
+- Exercise malformed recordings, oversized inputs, an original that times out, a crashed original and an unstable original. Confirm failure preserves complete prior evidence.
+- Reject hidden lookup pairs, encoded answers, chains of recorded-input branches and template-message stubs. Keep legitimate controls passing.
+- Publish V8 coverage for every workspace package with the measurement boundary, retain core coverage above 85%, and pass build, lint, tests and cumulative selftest.
+
+Phase B Linux results: each correct clock port matched 16/16 inputs. All 36 mutated ports failed recorded replay. Four more ports passed replay and failed source inspection. Stability checking is opt-in because repeating a workload can repeat its side effects. The seeded case-file tests, oversized-file check and worker failure tests are part of the cumulative selftest. All 19 Vitest tests passed. Core line coverage was 458/460 (99.56%), and the all-package Vitest line coverage was 14.26%. See the [results and command logs](docs/runs/phase-b.md).

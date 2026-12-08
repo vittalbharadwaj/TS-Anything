@@ -32,6 +32,7 @@ import { gate, quality } from './gate.js';
 import { currentCases, openProject, packageDirectory } from './project.js';
 import { record } from './record.js';
 import { replay } from './replay.js';
+import { hardeningSelftest } from './hardening-selftest.js';
 import { phase5Selftest } from './phase5-selftest.js';
 import { phase4Selftest } from './phase4-selftest.js';
 import { phase3Selftest } from './phase3-selftest.js';
@@ -56,6 +57,7 @@ program
     '--pin-clock',
     'pin date and pseudorandom generation on both runtimes',
   )
+  .option('--check-stability', 'require a second identical original capture')
   .option('--sandbox', 'require OS isolation for source recording')
   .option('--messages', 'compare thrown error messages in addition to types')
   .option('--seed <integer>', 'unsigned 32-bit generator seed', '42')
@@ -111,6 +113,7 @@ program
         capture,
         typeof flags.inputs === 'string' ? flags.inputs : undefined,
         tests,
+        Boolean(flags.checkStability),
       );
       await audit(
         dirname(dirname(project.dir)),
@@ -173,10 +176,13 @@ program
 program
   .command('selftest')
   .description('Check that deliberately incorrect ports are rejected')
-  .option('--phase <number>', 'run only one phase during development')
+  .option('--phase <phase>', 'run only one phase during development')
   .action(async (options: { phase?: string }) => {
-    if (options.phase && !['1', '2', '3', '4', '5'].includes(options.phase))
-      throw new Error('Choose selftest phase 1, 2, 3, 4, or 5');
+    if (
+      options.phase &&
+      !['1', '2', '3', '4', '5', 'B'].includes(options.phase)
+    )
+      throw new Error('Choose selftest phase 1, 2, 3, 4, 5, or B');
     if (!options.phase || options.phase === '1') await selftest(console.log);
     if (!options.phase || options.phase === '2')
       await phase2Selftest(console.log);
@@ -186,6 +192,8 @@ program
       await phase4Selftest(console.log);
     if (!options.phase || options.phase === '5')
       await phase5Selftest(console.log);
+    if (!options.phase || options.phase === 'B')
+      await hardeningSelftest(console.log);
   });
 
 const unit = async (pkg: string) => openProject(await packageDirectory(pkg));

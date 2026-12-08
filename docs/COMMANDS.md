@@ -31,3 +31,9 @@ Go units use `"language": "go"` and specify `module` relative to the root that c
 Go source capture works with local modules. The launcher disables automatic toolchain and dependency downloads. Prepare external dependencies in the configured Go cache before recording. Go’s runtime clock is outside the pinning adapter. Sandboxed Go test-suite capture fails closed. The JSON boundary in Go and in-place Python bridges does not preserve arbitrary cyclic graphs.
 
 To gate a unit on every push, add a workflow with an `on: push` trigger, check out the repository, and use the published Gate Action with its `package` input set to the unit directory. The action definition is in action.yml. It runs the released CLI version selected with the `version` input.
+
+## Recorder stability and hardening
+
+Use `record <pkg> --check-stability` to repeat the full original capture, including any test command, before replacing cases. Use it on workloads whose side effects can safely repeat. The recorder compares inputs, return or throw outcomes, stdout and stderr across both runs. A discrepancy fails the recording and retains the previous evidence files. Unit JSON inputs and recordings read through the CLI have a 256 MiB file limit.
+
+Run `pnpm selftest --phase B` for the hardening tests and `pnpm coverage` for the per-package Vitest report.
