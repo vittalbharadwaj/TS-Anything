@@ -1,0 +1,17 @@
+blevesearch/snowballstem v0.9.0 SHA-256 6640a408ddcec84810873cc678570717c02d5b7b932f37672c44caea33469506
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/ts-anything/proofs/v02/go-stemmers/translate.py /workspace/ts-anything/.replay-large-4le842im/upstream /workspace/ts-anything/.replay-large-4le842im/ts-port/go-stemmers/src
+Upstream production source (physical lines): 4225 env.go, among.go, french_stemmer.go, spanish_stemmer.go, portuguese_stemmer.go
+$ node /workspace/ts-anything/proofs/v02/corpus.mjs go-stemmers /workspace/ts-anything/.replay-large-4le842im/supplied.json
+$ node /workspace/ts-anything/packages/cli/dist/index.js record /workspace/ts-anything/.replay-large-4le842im/ts-port/go-stemmers --inputs /workspace/ts-anything/.replay-large-4le842im/supplied.json --seed 4919
+Recorded 15192 cases (192 generated, 15000 given, 0 from tests)
+15192 distinct recorded calls
+$ node /workspace/ts-anything/packages/cli/dist/index.js gate /workspace/ts-anything/.replay-large-4le842im/ts-port/go-stemmers
+PASS recorded replay 15192/15192
+PASS source checks (any, suppressions, stubs, recorded-answer literals)
+PASS fresh generated replay 96/96
+PASS tsc --noEmit
+PASS ESLint
+PASS Vitest
+PASS gate
+$ node /workspace/ts-anything/packages/cli/dist/index.js bench /workspace/ts-anything/.replay-large-4le842im/ts-port/go-stemmers --rounds 3
+Median per batch (15192 cases, 3 rounds, process startup included): original 8097.413 ms, port 4333.427 ms; port faster (0.535× original time)

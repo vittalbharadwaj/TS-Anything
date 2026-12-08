@@ -24,3 +24,9 @@ Whole-app recordings are protocol fixtures for a real CLI or HTTP server. Keep r
 ## Phase 5
 
 Use the Go proof and native-overlay selftest for Go recorder or bridge changes. Treat packed artifacts, Homebrew checksums, npm registry availability, and user runtime coverage as separate verification claims. Keep docs/STATUS.md and docs/README-EVIDENCE.md current with the exact commands and outcomes.
+
+## v0.2 proof maintenance
+
+Run the v0.2 proofs with Python 3.12+, a supported Node and Go, after building once. Keep that build in place until every replay exits. Use `python3 proofs/v02/run.py NAME` for each fixture in proofs/v02/archives.json. The optional `--cache DIR` reuses checked archives and vocabularies. Keep source, port and cases independent. Save the command output, including failures, under docs/runs/. Distinguish an implementation translated to TypeScript from one that uses a Node runtime primitive.
+
+Use `python3 proofs/v02/measure.py` to reproduce physical line counts. Identify shared TypeScript and generated code in reports. Label a wrapper Tested even after its gate passes.

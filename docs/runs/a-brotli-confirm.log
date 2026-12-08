@@ -1,0 +1,20 @@
+
+> ts-anything-workspace@0.1.0 proof:large /workspace/ts-anything
+> node scripts/proof-large.mjs brotli --cache /workspace/work/v02
+
+andybalholm/brotli v1.1.1 SHA-256 d183c2a1277d2784861bfa89e3903ecba31ef08237c3e92fbdfd4ab0b551154e
+Upstream production source (physical lines): 4573 reader.go, decode.go, bit_reader.go, huffman.go, state.go, prefix.go, transform.go
+$ node /workspace/ts-anything/proofs/v02/corpus.mjs brotli /workspace/ts-anything/.replay-large-yd0p8erc/supplied.json
+$ node /workspace/ts-anything/packages/cli/dist/index.js record /workspace/ts-anything/.replay-large-yd0p8erc/ts-port/brotli --inputs /workspace/ts-anything/.replay-large-yd0p8erc/supplied.json --seed 4919
+Recorded 5064 cases (64 generated, 5000 given, 0 from tests)
+5064 distinct recorded calls
+$ node /workspace/ts-anything/packages/cli/dist/index.js gate /workspace/ts-anything/.replay-large-yd0p8erc/ts-port/brotli
+PASS recorded replay 5064/5064
+PASS source checks (any, suppressions, stubs, recorded-answer literals)
+PASS fresh generated replay 32/32
+PASS tsc --noEmit
+PASS ESLint
+PASS Vitest
+PASS gate
+$ node /workspace/ts-anything/packages/cli/dist/index.js bench /workspace/ts-anything/.replay-large-yd0p8erc/ts-port/brotli --rounds 3
+Median per batch (5064 cases, 3 rounds, process startup included): original 1462.805 ms, port 1034.448 ms; port faster (0.707× original time)

@@ -1,0 +1,30 @@
+RangeHTTPServer 1.4.0 SHA-256 d5ddccee219b359598e41da0c5fbf30a2579297094f5a682755e2586388a5306
+$ node /workspace/ts-anything/packages/cli/dist/index.js app front-door /workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range
+Created TypeScript front door under src/
+$ node /workspace/ts-anything/packages/cli/dist/index.js app record /workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range --inputs /workspace/ts-anything/.replay-large-ys6j87uk/inputs.json
+Recorded 101 app exchanges
+$ node /workspace/ts-anything/packages/cli/dist/index.js app replay /workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range
+101/101 app exchanges matched; fallback 101/101 (100.0%)
+$ node /workspace/ts-anything/packages/cli/dist/index.js app wire /workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range *
+Wired app route
+$ node /workspace/ts-anything/packages/cli/dist/index.js app replay /workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range
+101/101 app exchanges matched; fallback 0/101 (0.0%)
+$ node /workspace/ts-anything/packages/cli/dist/index.js obligations attest /workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range commands --reason Reviewed the pinned program for the recorded stdin codec or single-file HTTP deployment. See the documented proof scope.
+/workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range/adrs/2026-12-08T08-55-27-120Z-826a31b1.md
+$ node /workspace/ts-anything/packages/cli/dist/index.js obligations attest /workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range flags --reason Reviewed the pinned program for the recorded stdin codec or single-file HTTP deployment. See the documented proof scope.
+/workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range/adrs/2026-12-08T08-55-28-436Z-54c257b0.md
+$ node /workspace/ts-anything/packages/cli/dist/index.js obligations attest /workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range routes --reason Reviewed the pinned program for the recorded stdin codec or single-file HTTP deployment. See the documented proof scope.
+/workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range/adrs/2026-12-08T08-55-29-922Z-4d40d83f.md
+$ node /workspace/ts-anything/packages/cli/dist/index.js obligations attest /workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range env --reason Reviewed the pinned program for the recorded stdin codec or single-file HTTP deployment. See the documented proof scope.
+/workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range/adrs/2026-12-08T08-55-31-049Z-9916c3e1.md
+$ node /workspace/ts-anything/packages/cli/dist/index.js obligations attest /workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range failures --reason Reviewed the pinned program for the recorded stdin codec or single-file HTTP deployment. See the documented proof scope.
+/workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range/adrs/2026-12-08T08-55-32-620Z-f0878e7b.md
+$ node /workspace/ts-anything/packages/cli/dist/index.js obligations attest /workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range exports --reason Reviewed the pinned program for the recorded stdin codec or single-file HTTP deployment. See the documented proof scope.
+/workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range/adrs/2026-12-08T08-55-34-445Z-3edc4048.md
+$ node /workspace/ts-anything/packages/cli/dist/index.js app lift /workspace/ts-anything/.replay-large-ys6j87uk/ts-port/range
+PASS tsc --noEmit
+PASS ESLint
+PASS Vitest
+Lifted TypeScript app · 101/101 app exchanges matched; fallback 0/101 (0.0%)
+Listening on http://127.0.0.1:49739
+Lifted entry passed with original entry removed

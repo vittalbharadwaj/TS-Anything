@@ -1,0 +1,38 @@
+{
+  "snowball": [
+    "snowballstemmer 3.0.1",
+    "https://files.pythonhosted.org/packages/75/a7/9810d872919697c9d01295633f5d574fb416d47e535f258272ca1f01f447/snowballstemmer-3.0.1.tar.gz",
+    "6d5eeeec8e9f84d4d56b847692bacf79bc2c8e90c7f80ca4444ff8b6f2e52895",
+    "snow.tgz"
+  ],
+  "pako": [
+    "pako 2.1.0",
+    "https://registry.npmjs.org/pako/-/pako-2.1.0.tgz",
+    "49fedc8866b4abfc8e71dc7fe75ad4ef1ff1ac9601b0642cff88ee5bf2338709",
+    "pako.tgz"
+  ],
+  "brotli": [
+    "andybalholm/brotli v1.1.1",
+    "https://proxy.golang.org/github.com/andybalholm/brotli/@v/v1.1.1.zip",
+    "d183c2a1277d2784861bfa89e3903ecba31ef08237c3e92fbdfd4ab0b551154e",
+    "brotli.zip"
+  ],
+  "base58": [
+    "base58 2.1.1",
+    "https://files.pythonhosted.org/packages/7f/45/8ae61209bb9015f516102fa559a2914178da1d5868428bd86a1b4421141d/base58-2.1.1.tar.gz",
+    "c5d0cb3f5b6e81e8e35da5754388ddcc6d0d14b6c6a132cb93d69ed580a7278c",
+    "base58.tgz"
+  ],
+  "range": [
+    "RangeHTTPServer 1.4.0",
+    "https://files.pythonhosted.org/packages/36/3b/1ec139d6028c6e5eb10301f040d6eee5c5427a4b1b4d614a2f78d3bba1bd/rangehttpserver-1.4.0.tar.gz",
+    "d5ddccee219b359598e41da0c5fbf30a2579297094f5a682755e2586388a5306",
+    "range.tgz"
+  ],
+  "go-stemmers": [
+    "blevesearch/snowballstem v0.9.0",
+    "https://proxy.golang.org/github.com/blevesearch/snowballstem/@v/v0.9.0.zip",
+    "6640a408ddcec84810873cc678570717c02d5b7b932f37672c44caea33469506",
+    "gostem.zip"
+  ]
+}

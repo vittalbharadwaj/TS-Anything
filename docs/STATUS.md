@@ -1,15 +1,30 @@
 # Verification status
 
-## Demonstrated on Linux
+## v0.2 large library proofs on Linux
 
-| Target                                                       | Status                                                       | Reproduce                          |
-| ------------------------------------------------------------ | ------------------------------------------------------------ | ---------------------------------- |
-| Python / pyhumps 3.8.0                                       | Verified on ten public exports                               | `pnpm proof`                       |
-| JavaScript / escape-string-regexp 5.0.0                      | Verified on its default export                               | `pnpm proof:js`                    |
-| Go / agnivade/levenshtein v1.2.1                             | Verified on ComputeDistance, 606 recorded and 32 fresh cases | `pnpm proof:go`                    |
-| CLI / is-docker 3.0.0 and HTTP ledger                        | Verified at zero fallback for the recorded exchanges         | `pnpm proof:apps`                  |
-| Local unit, quality, agent, MCP, app, and Go negative checks | See DECISIONS.md for observed outcomes                       | `pnpm selftest`                    |
-| Local npm archive, installed CLI, and npx                    | Verified locally, including replay from an installed prefix  | `pnpm pack:release` and RELEASE.md |
+The Python, JavaScript and Go unit plugins each passed a gate against more than 3,000 lines of third-party source. The table identifies the exercised API. Run `pnpm proof:large NAME` with the name in the last column.
+
+| Plugin     | Status and API                                                    | Recorded matches | Command name |
+| ---------- | ----------------------------------------------------------------- | ---------------: | ------------ |
+| Python     | Verified, English and Serbian Snowball stemmers                   |    12,176/12,176 | snowball     |
+| JavaScript | Tested, translated pako compression and Node-backed decompression |    10,064/10,064 | pako         |
+| Go         | Verified, French, Portuguese and Spanish Snowball stemmers        |    18,264/18,264 | go-stemmers  |
+| Go         | Tested additional native Brotli decoder replacement               |      5,064/5,064 | brotli       |
+
+Both the [base58 CLI](runs/a-base58-02.log) and [RangeHTTPServer](runs/a-range-04.log) matched 5,000/5,000 exchanges, reached zero fallback and ran lifted with the original entry point removed.
+
+[Authored and generated TypeScript lines, fresh probes, batch timings, failures and complete logs](runs/phase-a.md)
+
+## v0.1 regression proofs on Linux
+
+| Target                                                       | Status                                                      | Reproduce                          |
+| ------------------------------------------------------------ | ----------------------------------------------------------- | ---------------------------------- |
+| Python / pyhumps 3.8.0                                       | Tested on ten public exports                                | `pnpm proof`                       |
+| JavaScript / escape-string-regexp 5.0.0                      | Tested on its default export                                | `pnpm proof:js`                    |
+| Go / agnivade/levenshtein v1.2.1                             | Tested on ComputeDistance, 606 recorded and 32 fresh cases  | `pnpm proof:go`                    |
+| CLI / is-docker 3.0.0 and HTTP ledger                        | Verified at zero fallback for the recorded exchanges        | `pnpm proof:apps`                  |
+| Local unit, quality, agent, MCP, app, and Go negative checks | See DECISIONS.md for observed outcomes                      | `pnpm selftest`                    |
+| Local npm archive, installed CLI, and npx                    | Verified locally, including replay from an installed prefix | `pnpm pack:release` and RELEASE.md |
 
 The successful local npm dry run used `npm publish --dry-run --access public --provenance ./release/ts-anything-0.1.0.tgz`. It did not publish or obtain a provenance attestation.
 

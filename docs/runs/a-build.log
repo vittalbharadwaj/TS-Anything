@@ -1,0 +1,52 @@
+
+> ts-anything-workspace@0.1.0 build /workspace/ts-anything
+> tsup && tsc --noEmit
+
+CLI Building entry: packages/core/src/index.ts
+CLI Using tsconfig: tsconfig.json
+CLI tsup v8.5.1
+CLI Using tsup config: /workspace/ts-anything/tsup.config.ts
+CLI Building entry: packages/recorders/src/index.ts
+CLI Using tsconfig: tsconfig.json
+CLI tsup v8.5.1
+CLI Using tsup config: /workspace/ts-anything/tsup.config.ts
+CLI Building entry: packages/cli/src/app-worker.ts, packages/cli/src/index.ts, packages/cli/src/replay-worker.ts
+CLI Using tsconfig: tsconfig.json
+CLI tsup v8.5.1
+CLI Using tsup config: /workspace/ts-anything/tsup.config.ts
+CLI Target: node20
+CLI Target: node20
+CLI Target: node20
+CLI Cleaning output folder
+ESM Build start
+CLI Cleaning output folder
+ESM Build start
+CLI Cleaning output folder
+ESM Build start
+ESM packages/core/dist/index.js     12.98 KB
+ESM packages/core/dist/index.js.map 26.63 KB
+ESM ⚡️ Build success in 94ms
+ESM packages/recorders/dist/index.js     23.14 KB
+ESM packages/recorders/dist/index.js.map 42.74 KB
+ESM ⚡️ Build success in 155ms
+ESM packages/cli/dist/app-worker.js         1.11 KB
+ESM packages/cli/dist/index.js              188.85 KB
+ESM packages/cli/dist/chunk-Q37TNFQE.js     12.22 KB
+ESM packages/cli/dist/replay-worker.js      9.11 KB
+ESM packages/cli/dist/chunk-ZKF2HNWD.js     13.95 KB
+ESM packages/cli/dist/src-WWJIKV3Z.js       3.73 KB
+ESM packages/cli/dist/chunk-3QGX5UD7.js     118.76 KB
+ESM packages/cli/dist/app-worker.js.map     1.80 KB
+ESM packages/cli/dist/chunk-Q37TNFQE.js.map 22.50 KB
+ESM packages/cli/dist/replay-worker.js.map  16.29 KB
+ESM packages/cli/dist/chunk-ZKF2HNWD.js.map 26.62 KB
+ESM packages/cli/dist/src-WWJIKV3Z.js.map   6.70 KB
+ESM packages/cli/dist/index.js.map          329.31 KB
+ESM packages/cli/dist/chunk-3QGX5UD7.js.map 235.42 KB
+ESM ⚡️ Build success in 657ms
+DTS Build start
+DTS Build start
+DTS ⚡️ Build success in 8442ms
+DTS packages/core/dist/index.d.ts 305.15 KB
+DTS ⚡️ Build success in 9584ms
+DTS packages/recorders/dist/index.d.ts 61.37 KB

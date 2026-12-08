@@ -1,0 +1,42 @@
+RangeHTTPServer 1.4.0 SHA-256 d5ddccee219b359598e41da0c5fbf30a2579297094f5a682755e2586388a5306
+$ node /workspace/ts-anything/packages/cli/dist/index.js app front-door /workspace/ts-anything/.replay-large-oicax8mn/ts-port/range
+Created TypeScript front door under src/
+$ node /workspace/ts-anything/packages/cli/dist/index.js app record /workspace/ts-anything/.replay-large-oicax8mn/ts-port/range --inputs /workspace/ts-anything/.replay-large-oicax8mn/inputs.json
+Recorded 5000 app exchanges
+$ node /workspace/ts-anything/packages/cli/dist/index.js app replay /workspace/ts-anything/.replay-large-oicax8mn/ts-port/range
+5000/5000 app exchanges matched; fallback 5000/5000 (100.0%)
+$ node /workspace/ts-anything/packages/cli/dist/index.js app wire /workspace/ts-anything/.replay-large-oicax8mn/ts-port/range *
+Wired app route
+$ node /workspace/ts-anything/packages/cli/dist/index.js app replay /workspace/ts-anything/.replay-large-oicax8mn/ts-port/range
+Port handler failed for GET /payload.bin: node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+Error: Cannot find module '/workspace/ts-anything/packages/cli/dist/app-worker.js'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.23.5
+Traceback (most recent call last):
+  File "/workspace/ts-anything/proofs/v02/run.py", line 114, in <module>
+    if args.proof in ['base58','range']:
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/ts-anything/proofs/v02/apps.py", line 69, in run_app
+    app('replay')
+  File "/workspace/ts-anything/proofs/v02/apps.py", line 63, in app
+    return execute('node',CLI,'app',cmd,unit,*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/ts-anything/proofs/v02/run.py", line 27, in execute
+    return subprocess.run(list(map(str, command)), check=True, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '/workspace/ts-anything/packages/cli/dist/index.js', 'app', 'replay', '/workspace/ts-anything/.replay-large-oicax8mn/ts-port/range']' returned non-zero exit status 1.

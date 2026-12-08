@@ -1,0 +1,29 @@
+base58 2.1.1 SHA-256 c5d0cb3f5b6e81e8e35da5754388ddcc6d0d14b6c6a132cb93d69ed580a7278c
+$ node /workspace/ts-anything/packages/cli/dist/index.js app front-door /workspace/ts-anything/.replay-large-kao92rqj/ts-port/base58
+Created TypeScript front door under src/
+$ node /workspace/ts-anything/packages/cli/dist/index.js app record /workspace/ts-anything/.replay-large-kao92rqj/ts-port/base58 --inputs /workspace/ts-anything/.replay-large-kao92rqj/inputs.json
+[
+  {
+    "code": "too_big",
+    "maximum": 1000,
+    "type": "array",
+    "inclusive": true,
+    "exact": false,
+    "message": "Array must contain at most 1000 element(s)",
+    "path": []
+  }
+]
+Traceback (most recent call last):
+  File "/workspace/ts-anything/proofs/v02/run.py", line 114, in <module>
+    run_app(args.proof,Path(tmp),args.cache,args.exchanges)
+  File "/workspace/ts-anything/proofs/v02/apps.py", line 65, in run_app
+    app('record','--inputs',scratch/'inputs.json')
+  File "/workspace/ts-anything/proofs/v02/apps.py", line 63, in app
+    return execute('node',CLI,'app',cmd,unit,*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/ts-anything/proofs/v02/run.py", line 27, in execute
+    return subprocess.run(list(map(str, command)), check=True, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '/workspace/ts-anything/packages/cli/dist/index.js', 'app', 'record', '/workspace/ts-anything/.replay-large-kao92rqj/ts-port/base58', '--inputs', '/workspace/ts-anything/.replay-large-kao92rqj/inputs.json']' returned non-zero exit status 1.

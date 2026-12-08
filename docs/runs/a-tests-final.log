@@ -1,0 +1,19 @@
+
+> ts-anything-workspace@0.1.0 test /workspace/ts-anything
+> vitest run
+
+
+ RUN  v3.2.7 /workspace/ts-anything
+
+ ✓ tests/python.test.ts (3 tests) 613ms
+   ✓ observes Python file-descriptor output, errors and graph values  310ms
+ ✓ tests/source-checks.test.ts (1 test) 37ms
+ ✓ tests/graph.test.ts (6 tests) 46ms
+ ✓ tests/cases.test.ts (4 tests) 27ms
+ ✓ tests/large-apps.test.ts (2 tests) 6ms
+
+ Test Files  5 passed (5)
+      Tests  16 passed (16)
+   Start at  14:38:15
+   Duration  4.30s (transform 339ms, setup 0ms, collect 1.88s, tests 730ms, environment 24ms, prepare 648ms)
+

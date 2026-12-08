@@ -1,0 +1,5 @@
+.replay-compile/src/deflate.ts(1301,12): error TS1005: ',' expected.
+.replay-compile/src/deflate.ts(1302,12): error TS1005: ',' expected.
+.replay-compile/src/deflate.ts(1303,12): error TS1005: ',' expected.
+.replay-compile/src/deflate.ts(1315,12): error TS1005: ',' expected.
+.replay-compile/src/deflate.ts(1324,12): error TS1005: ',' expected.

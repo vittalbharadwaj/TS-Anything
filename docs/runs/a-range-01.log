@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/ts-anything/proofs/v02/run.py", line 114, in <module>
+    run_app(args.proof,Path(tmp),args.cache,args.exchanges)
+  File "/workspace/ts-anything/proofs/v02/apps.py", line 40, in run_app
+    source(name,upstream,cache)
+  File "/workspace/ts-anything/proofs/v02/run.py", line 37, in source
+    raise ValueError(f'{label} archive hash mismatch: {actual}')
+ValueError: RangeHTTPServer 1.4.0 archive hash mismatch: d5ddccee219b359598e41da0c5fbf30a2579297094f5a682755e2586388a5306

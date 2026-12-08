@@ -1,0 +1,27 @@
+pako 2.1.0 SHA-256 49fedc8866b4abfc8e71dc7fe75ad4ef1ff1ac9601b0642cff88ee5bf2338709
+Upstream production source (physical lines): 6819 deflate.js, inflate.js, common.js, strings.js, adler32.js, constants.js, crc32.js, deflate.js, gzheader.js, inffast.js, inflate.js, inftrees.js, messages.js, trees.js, zstream.js
+$ node /workspace/ts-anything/proofs/v02/corpus.mjs pako /workspace/ts-anything/.replay-large-09m4og8a/supplied.json
+$ node /workspace/ts-anything/packages/cli/dist/index.js record /workspace/ts-anything/.replay-large-09m4og8a/ts-port/pako --inputs /workspace/ts-anything/.replay-large-09m4og8a/supplied.json --seed 4919
+Recorded 10064 cases (64 generated, 10000 given, 0 from tests)
+10064 distinct recorded calls
+$ node /workspace/ts-anything/packages/cli/dist/index.js gate /workspace/ts-anything/.replay-large-09m4og8a/ts-port/pako
+Recorded replay: 8057/10064 matched
+0013-31ddfa126eb0 pack /result/value/root: expected "eF672JCWfGFHRuLF+clHF17Y8WH+sk4gNzUFALeyDqQ=", got "eF672JCWfGFHRuLF+clHF17Y8WH+ss4LOzJSUwC3sg6k"
+0041-31eb29df778a pack /result/value/root: expected "+zB/WWdixsX5yR+AjKTUtKS0jIsNF+dfnJ8EFgAA", got "+zB/WWdixsX5yR/mL+tMSk1LSsu42HBx/sX5SWABAA=="
+0044-7ff8b777c573 pack /result/value/root: expected "H4sIAAAAAAAAA7s4Py3p6MKLDSkXdgDpzIsNGQBilfQKEgAAAA==", got "H4sIAAAAAAAAA7s4Py3p6MKLDSkXdiQdXZh5sSEDAGKV9AoSAAAA"
+0057-da83bedb0ef1 pack /result/value/root: expected "H4sIAAAAAAAAA0tPy7jYcLEh4+jCxKSLDUkpKYlATmoKABxRvp0XAAAA", got "H4sIAAAAAAAAA0tPy7jYcLEh4+jCxKSLDUkpKYkXGzJSUwAcUb6dFwAAAA=="
+0061-2b39f021a7d9 pack /result/value/root: expected "eF5LTEpJT0+92ACE89PSMpNBrDQAdHULDQ==", got "eF5LTEpJT0+92HCx4eL8tLTMZBArDQB0dQsN"
+0063-ac029c0e3b03 pack /result/value/root: expected "eJxLTruwIy0jMxFIAgAiaQXY", got "eJxLTruwIy0jM/HCjjQAImkF2A=="
+0069-fb3bb34e86d1 pack /result/value/root: expected "eF672Hph34UtKUBi04UdF/Zc2MBwkQgRABDNJVE=", got "eF672Hph34UtKRf2Xdh0YceFPRc2MFwkQgQAEM0lUQ=="
+0071-d5936aec16b7 pack /result/value/root: expected "u9hwYcOFLalAYs+FDQwXieYBAA==", got "u9hwYcOFLakXNlzYc2EDw0WieQA="
+Traceback (most recent call last):
+  File "/workspace/ts-anything/proofs/v02/run.py", line 116, in <module>
+    run_unit(args.proof,Path(tmp),args.cache)
+  File "/workspace/ts-anything/proofs/v02/run.py", line 101, in run_unit
+    execute('node',CLI,'gate',unit)
+  File "/workspace/ts-anything/proofs/v02/run.py", line 27, in execute
+    return subprocess.run(list(map(str, command)), check=True, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '/workspace/ts-anything/packages/cli/dist/index.js', 'gate', '/workspace/ts-anything/.replay-large-09m4og8a/ts-port/pako']' returned non-zero exit status 1.

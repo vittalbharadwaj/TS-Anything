@@ -60,3 +60,11 @@ Phase 5 evidence on Linux: Node 20.20.2 and 22.23.5 each passed all 13 Vitest te
 Vitest counts the 13 tests under tests/ and V8 measures packages/core/src/. The phase selftests, third-party proofs, CLI, recorder adapters, bridges, and MCP code are outside that coverage report. There were no Phase 2–5 changes to the measured core files or to those 13 Vitest definitions.
 
 The release workflow uses explicit dispatch. Pushing source to GitHub runs CI without starting registry publication.
+
+## v0.2 Phase A acceptance criteria
+
+- Verify pinned source archive SHA-256 before running each upstream. Identify the production source files backing each port, the line-count method, API scope and runtime. Require more than 3,000 source lines per language and at least 5,000 distinct recorded calls per unit gate. Keep test data independent from the candidate.
+- Record and replay at least 100 distinct exchanges for each third-party CLI and HTTP server, target 5,000, demonstrate fallback reaching zero, lift, and exercise the lifted entry with the original unavailable.
+- Keep command output and observed failures and fixes in docs/runs/. Run build, lint, tests, coverage and selftest before committing and advancing. Reserve Verified in v0.2 for completed large-project proofs.
+
+Phase A passed on Linux. Python Snowball, JavaScript pako, Go Snowball and the additional Go Brotli adapter matched 12,176, 10,064, 18,264 and 5,064 recorded calls respectively. Both application proofs matched 5,000 exchanges, reached zero fallback and ran after the original entry was removed. Label mixed or native-backed codec proofs Tested. Report authored TypeScript separately from generated translation output and identify shared runtime code. Build, lint, 16 Vitest tests, 99.56% core line coverage and the cumulative selftest passed. See [Phase A runs](docs/runs/phase-a.md).

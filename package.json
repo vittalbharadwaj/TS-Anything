@@ -20,7 +20,8 @@
     "proof:apps": "node scripts/proof-apps.mjs",
     "proof:go": "node scripts/proof-go.mjs",
     "pack:release": "node scripts/pack-release.mjs",
-    "release:publish": "node scripts/publish-release.mjs"
+    "release:publish": "node scripts/publish-release.mjs",
+    "proof:large": "node scripts/proof-large.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

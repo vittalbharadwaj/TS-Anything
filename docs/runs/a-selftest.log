@@ -1,0 +1,36 @@
+
+> ts-anything-workspace@0.1.0 selftest /workspace/ts-anything
+> node packages/cli/dist/index.js selftest
+
+PASS control port passed gate
+PASS diff and gate rejected wrong value
+PASS diff and gate rejected wrong error type
+PASS diff and gate rejected wrong error message
+PASS diff and gate rejected lost stdout
+PASS diff and gate rejected lost stderr
+PASS diff and gate rejected changed signed zero
+PASS diff and gate rejected changed NaN
+PASS diff and gate rejected changed shape
+PASS diff and gate rejected lost alias
+PASS diff and gate rejected extra output
+PASS gate rejected explicit any
+PASS gate rejected TypeScript suppression
+PASS gate rejected stub
+PASS gate rejected pasted answers
+PASS gate rejected type error
+PASS gate rejected lint error
+PASS gate rejected failing tests
+Selftest passed: 10/10 wrong ports rejected by diff and gate, 7/7 quality failures rejected by gate
+PASS js-port rejected stub, ungated switch, modified marker, stale receipt, and 12 fresh fuzz failures
+Median per batch (9 cases, 3 rounds, process startup included): original 115.113 ms, port 368.329 ms; port slower (3.200× original time)
+PASS py-port rejected stub, ungated switch, modified marker, stale receipt, and 12 fresh fuzz failures
+PASS append-only audit retained 18 events
+PASS static analysis and workload selection · compute 600 calls · 79.227 ms self time
+PASS agent rejected in round 1, enabled in round 2, and remained disabled after an exhausted run
+PASS five idempotent client configurations and doctor backend probe (unavailable)
+PASS MCP stdio listed 19 tools, analyzed a repo, and returned the failing gate as an error
+5/5 app exchanges matched; fallback 5/5 (100.0%)
+5/5 app exchanges matched; fallback 3/5 (60.0%)
+5/5 app exchanges matched; fallback 0/5 (0.0%)
+PASS HTTP/SMTP/database mutants rejected, ADRs checked, drift detected, and lifted HTTP server ran without the original
+PASS Go analyzer, real CPU profiling, test capture, diff, gate, native overlay, disable, and stale-switch rejection

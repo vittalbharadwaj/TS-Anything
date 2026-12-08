@@ -27,11 +27,11 @@ The proof downloads the SHA-256-pinned source archive for [pyhumps 3.8.0](https:
 
 ## Results
 
-| Source                                       | Status            | Recorded calls | Fresh gate probes |
-| -------------------------------------------- | ----------------- | -------------: | ----------------: |
-| pyhumps 3.8.0, all ten public exports        | Verified on Linux |  1,150 / 1,150 |         320 / 320 |
-| escape-string-regexp 5.0.0, default export   | Verified on Linux |      609 / 609 |           32 / 32 |
-| agnivade/levenshtein v1.2.1, ComputeDistance | Verified on Linux |      606 / 606 |           32 / 32 |
+| Source                                       | Status          | Recorded calls | Fresh gate probes |
+| -------------------------------------------- | --------------- | -------------: | ----------------: |
+| pyhumps 3.8.0, all ten public exports        | Tested on Linux |  1,150 / 1,150 |         320 / 320 |
+| escape-string-regexp 5.0.0, default export   | Tested on Linux |      609 / 609 |           32 / 32 |
+| agnivade/levenshtein v1.2.1, ComputeDistance | Tested on Linux |      606 / 606 |           32 / 32 |
 
 The pyhumps recording includes 760 seeded cases and 390 curated calls. Two captures produced identical case files. `selftest` confirms that both diff and gate reject ten deliberate behavior changes and that gate rejects seven additional quality failures. Test-suite capture is exercised separately with a Python unittest fixture. The pyhumps proof uses generated and supplied inputs.
 

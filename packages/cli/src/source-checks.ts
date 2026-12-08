@@ -99,7 +99,13 @@ export async function checkSource(
       if (
         ts.isBlock(node) &&
         ts.isFunctionLike(node.parent) &&
-        node.statements.length === 0
+        node.statements.length === 0 &&
+        !(
+          ts.isConstructorDeclaration(node.parent) &&
+          node.parent.parameters.some((parameter) =>
+            ts.isParameterPropertyDeclaration(parameter, node.parent),
+          )
+        )
       ) {
         flag(node.getStart(source), 'empty implementation');
       }

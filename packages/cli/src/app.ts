@@ -442,7 +442,7 @@ export async function recordApp(
   const inputs = z
     .array(inputSchema)
     .min(1)
-    .max(1000)
+    .max(10_000)
     .parse(await jsonFile(inputPath));
   if (inputs.some((input) => input.kind !== app.config.kind))
     throw new Error('App inputs use a different protocol');

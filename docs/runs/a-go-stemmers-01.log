@@ -1,0 +1,68 @@
+blevesearch/snowballstem v0.9.0 SHA-256 6640a408ddcec84810873cc678570717c02d5b7b932f37672c44caea33469506
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/ts-anything/proofs/v02/go-stemmers/translate.py /workspace/ts-anything/.replay-large-yxfhbkis/upstream /workspace/ts-anything/.replay-large-yxfhbkis/ts-port/go-stemmers/src
+Upstream production source (physical lines): 4225 env.go, among.go, french_stemmer.go, spanish_stemmer.go, portuguese_stemmer.go
+$ node /workspace/ts-anything/proofs/v02/corpus.mjs go-stemmers /workspace/ts-anything/.replay-large-yxfhbkis/supplied.json
+$ node /workspace/ts-anything/packages/cli/dist/index.js record /workspace/ts-anything/.replay-large-yxfhbkis/ts-port/go-stemmers --inputs /workspace/ts-anything/.replay-large-yxfhbkis/supplied.json --seed 4919
+Recorded 15192 cases (192 generated, 15000 given, 0 from tests)
+15192 distinct recorded calls
+$ node /workspace/ts-anything/packages/cli/dist/index.js gate /workspace/ts-anything/.replay-large-yxfhbkis/ts-port/go-stemmers
+[96msrc/french.ts[0m:[93m70[0m:[93m7[0m - [91merror[0m[90m TS1005: [0m'(' expected.
+
+[7m70[0m   for range [2]struct{}{} {
+[7m  [0m [91m      ~~~~~[0m
+[96msrc/french.ts[0m:[93m70[0m:[93m16[0m - [91merror[0m[90m TS1005: [0m';' expected.
+
+[7m70[0m   for range [2]struct{}{} {
+[7m  [0m [91m               ~~~~~~[0m
+[96msrc/french.ts[0m:[93m70[0m:[93m22[0m - [91merror[0m[90m TS1005: [0m';' expected.
+
+[7m70[0m   for range [2]struct{}{} {
+[7m  [0m [91m                     ~[0m
+[96msrc/french.ts[0m:[93m70[0m:[93m24[0m - [91merror[0m[90m TS1005: [0m')' expected.
+
+[7m70[0m   for range [2]struct{}{} {
+[7m  [0m [91m                       ~[0m
+[96msrc/french.ts[0m:[93m359[0m:[93m7[0m - [91merror[0m[90m TS1005: [0m'(' expected.
+
+[7m359[0m   for range [2]struct{}{} {
+[7m   [0m [91m      ~~~~~[0m
+[96msrc/french.ts[0m:[93m359[0m:[93m16[0m - [91merror[0m[90m TS1005: [0m';' expected.
+
+[7m359[0m   for range [2]struct{}{} {
+[7m   [0m [91m               ~~~~~~[0m
+[96msrc/french.ts[0m:[93m359[0m:[93m22[0m - [91merror[0m[90m TS1005: [0m';' expected.
+
+[7m359[0m   for range [2]struct{}{} {
+[7m   [0m [91m                     ~[0m
+[96msrc/french.ts[0m:[93m359[0m:[93m24[0m - [91merror[0m[90m TS1005: [0m')' expected.
+
+[7m359[0m   for range [2]struct{}{} {
+[7m   [0m [91m                       ~[0m
+[96msrc/french.ts[0m:[93m1196[0m:[93m7[0m - [91merror[0m[90m TS1005: [0m'(' expected.
+
+[7m1196[0m   for range [2]struct{}{} {
+[7m    [0m [91m      ~~~~~[0m
+[96msrc/french.ts[0m:[93m1196[0m:[93m16[0m - [91merror[0m[90m TS1005: [0m';' expected.
+
+[7m1196[0m   for range [2]struct{}{} {
+[7m    [0m [91m               ~~~~~~[0m
+[96msrc/french.ts[0m:[93m1196[0m:[93m22[0m - [91merror[0m[90m TS1005: [0m';' expected.
+
+[7m1196[0m   for range [2]struct{}{} {
+[7m    [0m [91m                     ~[0m
+[96msrc/french.ts[0m:[93m1196[0m:[93m24[0m - [91merror[0m[90m TS1005: [0m')' expected.
+
+[7m1196[0m   for range [2]struct{}{} {
+[7m    [0m [91m                       ~[0m
+
+Traceback (most recent call last):
+  File "/workspace/ts-anything/proofs/v02/run.py", line 129, in <module>
+    run_unit(args.proof,Path(tmp),args.cache)
+  File "/workspace/ts-anything/proofs/v02/run.py", line 113, in run_unit
+    execute('node',CLI,'gate',unit)
+  File "/workspace/ts-anything/proofs/v02/run.py", line 27, in execute
+    return subprocess.run(list(map(str, command)), check=True, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '/workspace/ts-anything/packages/cli/dist/index.js', 'gate', '/workspace/ts-anything/.replay-large-yxfhbkis/ts-port/go-stemmers']' returned non-zero exit status 1.

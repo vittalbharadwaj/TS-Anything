@@ -1,0 +1,17 @@
+pako 2.1.0 SHA-256 49fedc8866b4abfc8e71dc7fe75ad4ef1ff1ac9601b0642cff88ee5bf2338709
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/ts-anything/proofs/v02/pako/translate.py /workspace/ts-anything/.replay-large-r1asms6k/upstream /workspace/ts-anything/.replay-large-r1asms6k/ts-port/pako/src
+Upstream production source (physical lines): 6819 deflate.js, inflate.js, common.js, strings.js, adler32.js, constants.js, crc32.js, deflate.js, gzheader.js, inffast.js, inflate.js, inftrees.js, messages.js, trees.js, zstream.js
+$ node /workspace/ts-anything/proofs/v02/corpus.mjs pako /workspace/ts-anything/.replay-large-r1asms6k/supplied.json
+$ node /workspace/ts-anything/packages/cli/dist/index.js record /workspace/ts-anything/.replay-large-r1asms6k/ts-port/pako --inputs /workspace/ts-anything/.replay-large-r1asms6k/supplied.json --seed 4919
+Recorded 10064 cases (64 generated, 10000 given, 0 from tests)
+10064 distinct recorded calls
+$ node /workspace/ts-anything/packages/cli/dist/index.js gate /workspace/ts-anything/.replay-large-r1asms6k/ts-port/pako
+PASS recorded replay 10064/10064
+PASS source checks (any, suppressions, stubs, recorded-answer literals)
+PASS fresh generated replay 32/32
+PASS tsc --noEmit
+PASS ESLint
+PASS Vitest
+PASS gate
+$ node /workspace/ts-anything/packages/cli/dist/index.js bench /workspace/ts-anything/.replay-large-r1asms6k/ts-port/pako --rounds 3
+Median per batch (10064 cases, 3 rounds, process startup included): original 6190.759 ms, port 4725.589 ms; port faster (0.763× original time)

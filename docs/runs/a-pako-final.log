@@ -1,0 +1,36 @@
+pako 2.1.0 SHA-256 49fedc8866b4abfc8e71dc7fe75ad4ef1ff1ac9601b0642cff88ee5bf2338709
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/ts-anything/proofs/v02/pako/translate.py /workspace/ts-anything/.replay-large-an29hh8g/upstream /workspace/ts-anything/.replay-large-an29hh8g/ts-port/pako/src
+Upstream production source (physical lines): 6819 deflate.js, inflate.js, common.js, strings.js, adler32.js, constants.js, crc32.js, deflate.js, gzheader.js, inffast.js, inflate.js, inftrees.js, messages.js, trees.js, zstream.js
+$ node /workspace/ts-anything/proofs/v02/corpus.mjs pako /workspace/ts-anything/.replay-large-an29hh8g/supplied.json
+$ node /workspace/ts-anything/packages/cli/dist/index.js record /workspace/ts-anything/.replay-large-an29hh8g/ts-port/pako --inputs /workspace/ts-anything/.replay-large-an29hh8g/supplied.json --seed 4919
+Recorded 10064 cases (64 generated, 10000 given, 0 from tests)
+10064 distinct recorded calls
+$ node /workspace/ts-anything/packages/cli/dist/index.js gate /workspace/ts-anything/.replay-large-an29hh8g/ts-port/pako
+PASS recorded replay 10064/10064
+PASS source checks (any, suppressions, stubs, recorded-answer literals)
+PASS fresh generated replay 32/32
+PASS tsc --noEmit
+ESLint failed
+
+/workspace/ts-anything/.replay-large-an29hh8g/ts-port/pako/src/deflate.ts
+  136:1  warning  Unused eslint-disable directive (no problems were reported from 'new-cap')
+
+/workspace/ts-anything/.replay-large-an29hh8g/ts-port/pako/src/trees.ts
+   25:1  warning  Unused eslint-disable directive (no problems were reported from 'space-unary-ops')
+  108:1  warning  Unused eslint-disable directive (no problems were reported from 'comma-spacing' or 'array-bracket-spacing')
+
+✖ 3 problems (0 errors, 3 warnings)
+  0 errors and 3 warnings potentially fixable with the `--fix` option.
+
+ESLint found too many warnings (maximum: 0).
+Traceback (most recent call last):
+  File "/workspace/ts-anything/proofs/v02/run.py", line 118, in <module>
+    run_unit(args.proof,Path(tmp),args.cache)
+  File "/workspace/ts-anything/proofs/v02/run.py", line 102, in run_unit
+    execute('node',CLI,'gate',unit)
+  File "/workspace/ts-anything/proofs/v02/run.py", line 27, in execute
+    return subprocess.run(list(map(str, command)), check=True, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '/workspace/ts-anything/packages/cli/dist/index.js', 'gate', '/workspace/ts-anything/.replay-large-an29hh8g/ts-port/pako']' returned non-zero exit status 1.
