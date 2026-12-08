@@ -68,3 +68,5 @@ The release workflow uses explicit dispatch. Pushing source to GitHub runs CI wi
 - Keep command output and observed failures and fixes in docs/runs/. Run build, lint, tests, coverage and selftest before committing and advancing. Reserve Verified in v0.2 for completed large-project proofs.
 
 Phase A passed on Linux. Python Snowball, JavaScript pako, Go Snowball and the additional Go Brotli adapter matched 12,176, 10,064, 18,264 and 5,064 recorded calls respectively. Both application proofs matched 5,000 exchanges, reached zero fallback and ran after the original entry was removed. Label mixed or native-backed codec proofs Tested. Report authored TypeScript separately from generated translation output and identify shared runtime code. Build, lint, 16 Vitest tests, 99.56% core line coverage and the cumulative selftest passed. See [Phase A runs](docs/runs/phase-a.md).
+
+The clarified authorship rule excludes mechanically translated implementations from Verified. All three languages are Tested. See the compiler provenance in docs/STATUS.md.

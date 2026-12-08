@@ -39,14 +39,14 @@ Upstream URLs and SHA-256 pins are in proofs/v02/archives.json. Stemmer vocabula
 
 ## Port size and implementation
 
-| Port                   | Upstream lines | Authored TS | Generated TS | Recorded matches | Node built-in use                                          | Status   |
-| ---------------------- | -------------: | ----------: | -----------: | ---------------: | ---------------------------------------------------------- | -------- |
-| Python Snowball        |          4,560 |         103 |        3,363 |    12,176/12,176 | No algorithm delegation                                    | Verified |
-| JavaScript pako        |          6,819 |          28 |        3,480 |    10,064/10,064 | Translated compression, Node zlib decompression            | Tested   |
-| Go Snowball            |          4,225 |         135 |        3,326 |    18,264/18,264 | No algorithm delegation                                    | Verified |
-| Go Brotli              |          4,573 |          24 |            0 |      5,064/5,064 | Node zlib Brotli decoder                                   | Tested   |
-| Python base58 CLI      |            209 |          82 |            0 |      5,000/5,000 | Authored base58 codec, Node crypto SHA-256 and file I/O    | Tested   |
-| Python RangeHTTPServer |            147 |          86 |            0 |      5,000/5,000 | Authored range handling, Node file I/O and path resolution | Tested   |
+| Port                   | Upstream lines | Authored TS | Generated TS | Recorded matches | Node built-in use                                          | Status |
+| ---------------------- | -------------: | ----------: | -----------: | ---------------: | ---------------------------------------------------------- | ------ |
+| Python Snowball        |          4,560 |         103 |        3,363 |    12,176/12,176 | No algorithm delegation                                    | Tested |
+| JavaScript pako        |          6,819 |          28 |        3,480 |    10,064/10,064 | Translated compression, Node zlib decompression            | Tested |
+| Go Snowball            |          4,225 |         135 |        3,326 |    18,264/18,264 | No algorithm delegation                                    | Tested |
+| Go Brotli              |          4,573 |          24 |            0 |      5,064/5,064 | Node zlib Brotli decoder                                   | Tested |
+| Python base58 CLI      |            209 |          82 |            0 |      5,000/5,000 | Authored base58 codec, Node crypto SHA-256 and file I/O    | Tested |
+| Python RangeHTTPServer |            147 |          86 |            0 |      5,000/5,000 | Authored range handling, Node file I/O and path resolution | Tested |
 
 Run `python3 proofs/v02/measure.py` to regenerate the counts. Physical lines include comments and blanks. Authored counts cover the port implementation, excluding tests, proof drivers and framework scaffolding. Both stemmers include the same 91-line TypeScript runtime. Generated counts cover additional TypeScript files emitted from pinned upstream sources. Application upstream counts cover the two production Python modules shipped by each package and exclude the standard library. [Measurement output](a-lines.log)
 

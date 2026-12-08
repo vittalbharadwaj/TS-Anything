@@ -6,10 +6,18 @@ The Python, JavaScript and Go unit plugins each passed a gate against more than 
 
 | Plugin     | Status and API                                                    | Recorded matches | Command name |
 | ---------- | ----------------------------------------------------------------- | ---------------: | ------------ |
-| Python     | Verified, English and Serbian Snowball stemmers                   |    12,176/12,176 | snowball     |
+| Python     | Tested, English and Serbian Snowball stemmers                     |    12,176/12,176 | snowball     |
 | JavaScript | Tested, translated pako compression and Node-backed decompression |    10,064/10,064 | pako         |
-| Go         | Verified, French, Portuguese and Spanish Snowball stemmers        |    18,264/18,264 | go-stemmers  |
+| Go         | Tested, French, Portuguese and Spanish Snowball stemmers          |    18,264/18,264 | go-stemmers  |
 | Go         | Tested additional native Brotli decoder replacement               |      5,064/5,064 | brotli       |
+
+**Verified languages: none. Tested languages: Python, JavaScript and Go.** Verification requires a passing port of a 3,000+ line third-party project whose implementation was written by the agent without delegating the algorithm to a built-in. Passing the behavioral gate is a separate result.
+
+The agent wrote three local generators: [Python Snowball](../proofs/v02/snowball/translate.py), [Go Snowball](../proofs/v02/go-stemmers/translate.py), and [pako](../proofs/v02/pako/translate.py). They emitted all 3,363, 3,326 and 3,480 generated TypeScript lines, respectively. Upstream Snowball compilers had already emitted the source-language state machines. The pako generator mechanically adapted published JavaScript compression code, and the decompressor calls Node zlib. The Go Brotli port also calls Node zlib. See the [authored/generated breakdown](runs/phase-a.md).
+
+| App             | Upstream lines | Authored TS | Generated TS | Recorded matches | Built-in use                 | Status |
+| --------------- | -------------: | ----------: | -----------: | ---------------: | ---------------------------- | ------ |
+| RangeHTTPServer |            147 |          86 |            0 |      5,000/5,000 | File I/O and path resolution | Tested |
 
 Both the [base58 CLI](runs/a-base58-02.log) and [RangeHTTPServer](runs/a-range-04.log) matched 5,000/5,000 exchanges, reached zero fallback and ran lifted with the original entry point removed.
 
