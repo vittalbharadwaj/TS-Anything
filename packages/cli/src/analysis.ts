@@ -12,13 +12,15 @@ import { fileURLToPath } from 'node:url';
 import { execa } from 'execa';
 import ts from 'typescript';
 import { z } from 'zod';
+import { goEnvironment, goExecutable, scanGo } from '../../recorders/src/go.js';
 import { type Domain } from '../../core/src/index.js';
+import { goCpuHits } from './go-profile.js';
 import { inside, listFiles, writeJson } from './project.js';
 
 const jsExtensions = /\.[cm]?js$/;
 const python = process.platform === 'win32' ? 'python' : 'python3';
 
-type Language = 'python' | 'javascript';
+type Language = 'python' | 'javascript' | 'go';
 export type Unit = {
   language: Language;
   path: string;
@@ -212,6 +214,9 @@ export async function analyze(repoInput: string) {
     );
   });
   const pythonFiles = files.filter((file) => file.endsWith('.py'));
+  const goFiles = files.filter(
+    (file) => /\.go$/.test(file) && !file.endsWith('_test.go'),
+  );
   const jsFiles = files.filter((file) => jsExtensions.test(file));
   const scans = await Promise.all([
     pythonFiles.length
@@ -227,7 +232,33 @@ export async function analyze(repoInput: string) {
       jsFiles.map(async (file) => jsScan(file, await readFile(file, 'utf8'))),
     ),
   ]);
-  const units: Unit[] = [];
+  const units: Unit[] = (await scanGo(goFiles, join(repo, 'ts-port'))).flatMap(
+    (file) =>
+      file.functions.map((fn) => {
+        const domains = fn.params.map(({ name, type }) =>
+          pickDomain(name, type),
+        );
+        const risks = [
+          ...(fn.variadic || fn.generics
+            ? ['dynamic or generic parameters']
+            : []),
+          ...(domains.some((domain) => domain === undefined)
+            ? ['input domains need review']
+            : []),
+        ];
+        return {
+          language: 'go',
+          path: relative(repo, file.file).replaceAll('\\', '/'),
+          name: fn.name,
+          dependencies: file.imports.slice().sort(),
+          risks,
+          score: 100 - risks.length * 15 - file.imports.length * 2,
+          domains: domains.every((domain) => domain !== undefined)
+            ? domains
+            : null,
+        };
+      }),
+  );
   const errors: { path: string; message: string }[] = [];
   for (const scan of scans.flat()) {
     const path = relative(repo, scan.file).replaceAll('\\', '/');
@@ -265,7 +296,11 @@ export async function analyze(repoInput: string) {
       b.score - a.score ||
       `${a.path}:${a.name}`.localeCompare(`${b.path}:${b.name}`),
   );
-  return { files: pythonFiles.length + jsFiles.length, units, errors };
+  return {
+    files: pythonFiles.length + jsFiles.length + goFiles.length,
+    units,
+    errors,
+  };
 }
 
 type Hit = { path: string; name: string; selfMs: number; samples: number };
@@ -300,8 +335,9 @@ export async function profile(repoInput: string, workload: string[]) {
       'Use profile <repo> -- node workload.js or python workload.py',
     );
   const name = basename(executable).toLowerCase();
-  if (!/^(?:node|python(?:3(?:\.\d+)?)?)(?:\.exe)?$/.test(name))
-    throw new Error('Profile needs a Node.js or Python workload');
+  const go = /^(?:go)(?:\.exe)?$/.test(name);
+  if (!go && !/^(?:node|python(?:3(?:\.\d+)?)?)(?:\.exe)?$/.test(name))
+    throw new Error('Profile needs a Node.js, Python, or Go test workload');
   if (args.includes('-c') || args.includes('-e') || args.includes('--eval'))
     throw new Error('Profile needs a workload file or Python module');
   const root = join(repo, 'ts-port');
@@ -316,7 +352,28 @@ export async function profile(repoInput: string, workload: string[]) {
       maxBuffer: 16 * 1024 * 1024,
       env: { TS_ANYTHING_ORIGINAL: '1', PYTHONDONTWRITEBYTECODE: '1' },
     };
-    if (name.startsWith('node')) {
+    if (go) {
+      if (args[0] !== 'test')
+        throw new Error('Use profile <repo> -- go test <package> [test flags]');
+      const profileFile = join(scratch, 'cpu.out');
+      const binary = join(scratch, 'program.test');
+      const runtime = executable === 'go' ? goExecutable() : executable;
+      const env = goEnvironment(root);
+      await execa(
+        runtime,
+        [
+          'test',
+          '-count=1',
+          '-cpuprofile',
+          profileFile,
+          '-o',
+          binary,
+          ...args.slice(1),
+        ],
+        { ...runOptions, env },
+      );
+      raw = goCpuHits(await readFile(profileFile));
+    } else if (name.startsWith('node')) {
       await execa(
         executable,
         ['--cpu-prof', '--cpu-prof-dir', scratch, ...args],
@@ -391,7 +448,7 @@ export async function profile(repoInput: string, workload: string[]) {
         'The workload produced no attributable in-repository function samples',
       );
     const report = {
-      runtime: name.startsWith('node') ? 'javascript' : 'python',
+      runtime: go ? 'go' : name.startsWith('node') ? 'javascript' : 'python',
       workload,
       elapsedMs: performance.now() - t0,
       hits: [...grouped.values()].sort(

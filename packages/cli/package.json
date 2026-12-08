@@ -1,9 +1,31 @@
 {
   "name": "ts-anything",
   "version": "0.1.0",
-  "private": true,
+  "description": "Record source behavior and verify TypeScript ports",
+  "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": "^20.19 || >=22.12"
+  },
   "bin": {
-    "ts-anything": "./dist/index.js"
+    "ts-anything": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "docs",
+    "llms.txt"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "commander": "^13.1.0",
+    "execa": "^9.6.0",
+    "zod": "^3.25.0",
+    "typescript": "~5.9.3",
+    "eslint": "^9.36.0",
+    "vitest": "^3.2.4",
+    "@typescript-eslint/parser": "^8.44.0",
+    "@types/node": "^20.19.0"
   }
 }

@@ -1,6 +1,16 @@
 # ts-anything
 
-Move a Python utility to TypeScript with a replayable record of how the original behaves. Capture its output and edge cases while it still runs, then show exactly where a candidate port disagrees. Your coding agent writes the TypeScript. The tool gives it concrete failures to fix and gives reviewers a repeatable acceptance check.
+Move a Python, JavaScript, or Go utility to TypeScript with a replayable record of how the original behaves. Capture its output and edge cases while it still runs, then show exactly where a candidate port disagrees. Your coding agent writes the TypeScript. The tool gives it concrete failures to fix and gives reviewers a repeatable acceptance check.
+
+## Install
+
+Build from a checkout with `pnpm install --frozen-lockfile` and `pnpm build`. The npm archive is built with `pnpm pack:release`. Once v0.1.0 is published, use `npm i -g ts-anything` or `npx ts-anything`.
+
+Give your coding agent this prompt:
+
+> Install ts-anything, run `ts-anything go -- <slow command>` and finish the port until `ts-anything gate` passes.
+
+For Docker, Homebrew, and platform checks, see [Verification status](docs/STATUS.md). The [evidence index](docs/README-EVIDENCE.md) links claims to their tests and proof commands.
 
 ## Run the Python proof
 
@@ -13,21 +23,23 @@ pnpm proof
 pnpm selftest
 ```
 
-The proof downloads the SHA-256-pinned source archive for [pyhumps 3.8.0](https://pypi.org/project/pyhumps/3.8.0/), a 288-line Python package. Its TypeScript port implements all ten public exports. The runner records the same corpus twice, requires byte-identical recordings, compares the port, then runs the gate against the recording and fresh inputs. Set `PYHUMPS_ARCHIVE=/path/to/pyhumps-3.8.0.tar.gz` to use a local archive. The recorder and gate operate locally with zero telemetry.
+The proof downloads the SHA-256-pinned source archive for [pyhumps 3.8.0](https://pypi.org/project/pyhumps/3.8.0/), a 288-line Python package. Its TypeScript port implements all ten public exports. The runner records the same corpus twice, requires byte-identical recordings, compares the port, then runs the gate against the recording and fresh inputs. Set `PYHUMPS_ARCHIVE=/path/to/pyhumps-3.8.0.tar.gz` to use a local archive. The recorder and gate operate locally with zero telemetry. The complete selftest also requires Go.
 
 ## Results
 
-| Source                                | Status            | Recorded calls | Fresh gate probes |
-| ------------------------------------- | ----------------- | -------------: | ----------------: |
-| pyhumps 3.8.0, all ten public exports | Verified on Linux |  1,150 / 1,150 |         320 / 320 |
+| Source                                       | Status            | Recorded calls | Fresh gate probes |
+| -------------------------------------------- | ----------------- | -------------: | ----------------: |
+| pyhumps 3.8.0, all ten public exports        | Verified on Linux |  1,150 / 1,150 |         320 / 320 |
+| escape-string-regexp 5.0.0, default export   | Verified on Linux |      609 / 609 |           32 / 32 |
+| agnivade/levenshtein v1.2.1, ComputeDistance | Verified on Linux |      606 / 606 |           32 / 32 |
 
-The recordings include 760 seeded cases and 390 curated calls. Two captures produced identical case files. `selftest` confirms that both diff and gate reject ten deliberate behavior changes and that gate rejects seven additional quality failures. Test-suite capture is exercised separately with a Python unittest fixture. The pyhumps proof uses generated and supplied inputs.
+The pyhumps recording includes 760 seeded cases and 390 curated calls. Two captures produced identical case files. `selftest` confirms that both diff and gate reject ten deliberate behavior changes and that gate rejects seven additional quality failures. Test-suite capture is exercised separately with a Python unittest fixture. The pyhumps proof uses generated and supplied inputs.
 
 The Cloud host blocks bubblewrap namespace setup. On that host, `--sandbox` exits with an error before running the original. Successful Linux sandboxing and the macOS backend still need platform verification.
 
 ## Port one of your own modules
 
-Create `<repo>/ts-port/<unit>/ts-anything.json` and the TypeScript file `<repo>/ts-port/<unit>/src/port.ts`. The selected Python and TypeScript modules export functions of the same names. For example, a repository with `original/converter.py` and a `scale` function can use this configuration.
+Create `<repo>/ts-port/<unit>/ts-anything.json` and the TypeScript file `<repo>/ts-port/<unit>/src/port.ts`. The original and TypeScript modules export functions of the same names. For example, a repository with `original/converter.py` and a `scale` function can use this configuration.
 
 ```json
 {
@@ -59,24 +71,20 @@ An inputs file is an array such as `[{ "target": "scale", "args": [7] }]`. To ca
 - Clock pinning covers wall-clock timestamps and the shared `random.random()` / `Math.random()` stream. OS entropy, monotonic clocks, third-party random generators, and scheduling can still vary. The result covers the cases exercised against the specific revisions. The source check detects common forms of pasted answers and the gate probes additional inputs when the generator can supply them.
 - The tool executes the source, candidate, and local quality configuration. Use trusted projects. `record --sandbox` requires bubblewrap on Linux or sandbox-exec on macOS and fails closed on backend errors. It applies a read-only source mount or write restrictions, network isolation, and CPU and wall-clock limits to Python recording. For a sandboxed recording the gate also requires isolation for fresh Python probes. TypeScript replay and quality commands run as local subprocesses.
 
-## Scope of this phase
-
-Python and JavaScript unit migration, agent workflows, MCP, and CLI and HTTP application migration are available. Go and release packaging are part of the final phase.
-
 ## Unit migration commands
 
-| Command                          | What it does                                                                      |
-| -------------------------------- | --------------------------------------------------------------------------------- |
-| `bridge <repo> <source-file>`    | Creates a unit with TypeScript stubs and local quality configuration              |
-| `enable <pkg>` / `disable <pkg>` | Applies or removes one switch in the original module after gate                   |
-| `fuzz <pkg>`                     | Replays newly generated cases and saves inputs that disagree                      |
-| `bench <pkg>`                    | Measures the median batch time for each implementation, including process startup |
-| `report <pkg>`                   | Writes a Markdown report and pull request card                                    |
-| `map [repo]` / `log [repo]`      | Reads unit status and the append-only audit                                       |
+| Command                          | What it does                                                                                              |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `bridge <repo> <source-file>`    | Creates a unit with TypeScript stubs and local quality configuration                                      |
+| `enable <pkg>` / `disable <pkg>` | Applies or removes one switch in the original module after gate                                           |
+| `fuzz <pkg>`                     | Replays newly generated cases and saves inputs that disagree                                              |
+| `bench <pkg>`                    | Measures the median batch time for each implementation, including original runtime and toolchain overhead |
+| `report <pkg>`                   | Writes a Markdown report and pull request card                                                            |
+| `map [repo]` / `log [repo]`      | Reads unit status and the append-only audit                                                               |
 
-JavaScript supports ESM and CommonJS calls. For a JavaScript test entry script, use `record <pkg> --from-tests -- node tests.mjs`. In-place switching supports named ESM function declarations and CommonJS exports. The Python in-place adapter accepts positional, unaliased JSON data and forwards output and exceptions. Direct record and replay also support the case file's graph values. A switch deploys the compiled revision attested by the gate receipt.
+JavaScript supports ESM and CommonJS calls. Go exposes package-level functions, with a native switch through Go build overlays. For a JavaScript test entry script, use `record <pkg> --from-tests -- node tests.mjs`. In-place switching supports named ESM function declarations and CommonJS exports. The Python in-place adapter accepts positional, unaliased JSON data and forwards output and exceptions. Direct record and replay also support the case file's graph values. A switch deploys the compiled revision attested by the gate receipt.
 
-Run `pnpm proof:js` to reproduce the `escape-string-regexp@5.0.0` result. The archive is SHA-256 pinned and can be supplied locally with `ESCAPE_ARCHIVE`.
+Run `pnpm proof:go` for the pinned Go library. Run `pnpm proof:js` to reproduce the `escape-string-regexp@5.0.0` result. The archive is SHA-256 pinned and can be supplied locally with `ESCAPE_ARCHIVE`.
 
 ## Work with a coding agent
 

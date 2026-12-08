@@ -15,3 +15,9 @@ PR-CARD.md
 
 app-cases.json
 .replay-*/
+
+release/
+/packages/cli/README.md
+/packages/cli/LICENSE
+/packages/cli/docs/
+/packages/cli/llms.txt

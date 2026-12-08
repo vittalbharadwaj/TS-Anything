@@ -28,7 +28,7 @@ import {
 const configSchema = z
   .object({
     source: z.string().min(1),
-    language: z.enum(['python', 'javascript']).default('python'),
+    language: z.enum(['python', 'javascript', 'go']).default('python'),
     module: z.string().min(1),
     targets: z
       .record(targetSchema, z.array(domainSchema).nullable())
@@ -39,6 +39,7 @@ const configSchema = z
         'Configure at least one valid target',
       ),
     port: z.string().default('src/port.ts'),
+    goFile: z.string().optional(),
     python: z
       .string()
       .min(1)
@@ -157,7 +158,11 @@ export async function fingerprint(
 export async function sourceFingerprint(project: Project): Promise<string> {
   const files = await listFiles(project.original);
   const extension =
-    project.config.language === 'python' ? /\.py$/ : /\.[cm]?js$/;
+    project.config.language === 'python'
+      ? /\.py$/
+      : project.config.language === 'go'
+        ? /\.go$/
+        : /\.[cm]?js$/;
   if (!files.some((file) => extension.test(file)))
     throw new Error(
       `Original source contains no ${project.config.language} files`,

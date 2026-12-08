@@ -32,6 +32,7 @@ import { gate, quality } from './gate.js';
 import { currentCases, openProject, packageDirectory } from './project.js';
 import { record } from './record.js';
 import { replay } from './replay.js';
+import { phase5Selftest } from './phase5-selftest.js';
 import { phase4Selftest } from './phase4-selftest.js';
 import { phase3Selftest } from './phase3-selftest.js';
 import { phase2Selftest } from './phase2-selftest.js';
@@ -69,9 +70,12 @@ program
       if (flags.fromTests) {
         const [first, ...rest] = command;
         const python = project.config.language === 'python';
+        const go = project.config.language === 'go';
         const runtime = python
           ? /^python(?:3(?:\.\d+)?)?(?:\.exe)?$/i
-          : /^node(?:\.exe)?$/i;
+          : go
+            ? /^go(?:\.exe)?$/i
+            : /^node(?:\.exe)?$/i;
         tests = first && runtime.test(basename(first)) ? rest : command;
         if (
           !tests[0] ||
@@ -79,12 +83,16 @@ program
             ? tests[0] === '-m'
               ? !tests[1]
               : !tests[0].endsWith('.py')
-            : !/\.[cm]?js$/.test(tests[0]))
+            : go
+              ? tests[0] !== 'test'
+              : !/\.[cm]?js$/.test(tests[0]))
         ) {
           throw new Error(
             python
               ? 'Use --from-tests -- python -m unittest ... or --from-tests -- python tests.py'
-              : 'Use --from-tests -- node tests.js',
+              : go
+                ? 'Use --from-tests -- go test [package]'
+                : 'Use --from-tests -- node tests.js',
           );
         }
       } else if (command.length) {
@@ -167,8 +175,8 @@ program
   .description('Check that deliberately incorrect ports are rejected')
   .option('--phase <number>', 'run only one phase during development')
   .action(async (options: { phase?: string }) => {
-    if (options.phase && !['1', '2', '3', '4'].includes(options.phase))
-      throw new Error('Choose selftest phase 1, 2, 3, or 4');
+    if (options.phase && !['1', '2', '3', '4', '5'].includes(options.phase))
+      throw new Error('Choose selftest phase 1, 2, 3, 4, or 5');
     if (!options.phase || options.phase === '1') await selftest(console.log);
     if (!options.phase || options.phase === '2')
       await phase2Selftest(console.log);
@@ -176,6 +184,8 @@ program
       await phase3Selftest(console.log);
     if (!options.phase || options.phase === '4')
       await phase4Selftest(console.log);
+    if (!options.phase || options.phase === '5')
+      await phase5Selftest(console.log);
   });
 
 const unit = async (pkg: string) => openProject(await packageDirectory(pkg));
@@ -209,8 +219,12 @@ program
   .command('enable <pkg>')
   .description('Switch original callers to a gated port')
   .action(async (pkg: string) => {
-    await enable(await unit(pkg));
-    console.log('Port enabled');
+    const overlay = await enable(await unit(pkg));
+    console.log(
+      overlay
+        ? `Port enabled for Go builds using -overlay=${overlay}`
+        : 'Port enabled',
+    );
   });
 program
   .command('disable <pkg>')

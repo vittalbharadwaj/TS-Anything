@@ -1,0 +1,20 @@
+name: ts-anything gate
+description: Replay a recorded migration unit and run its TypeScript quality gate.
+inputs:
+  package:
+    description: Path to the recorded unit beneath ts-port.
+    required: true
+  version:
+    description: Version of the ts-anything CLI to install.
+    default: '0.1.0'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - shell: bash
+      env:
+        TSA_UNIT: ${{ inputs.package }}
+        TSA_VERSION: ${{ inputs.version }}
+      run: npm exec --yes --package "ts-anything@${TSA_VERSION}" -- ts-anything gate "${TSA_UNIT}"

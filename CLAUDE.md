@@ -20,3 +20,7 @@ Use `analyze` to inspect source, then use `profile` with an actual workload. Kee
 ## Phase 4
 
 Whole-app recordings are protocol fixtures for a real CLI or HTTP server. Keep routing, evidence, and ADRs with the app under `ts-port/`. Rebuild after changing transport code and run `pnpm proof:apps`. Preserve fallback counts and compare response, effect, and database data before allowing lift.
+
+## Phase 5
+
+Use the Go proof and native-overlay selftest for Go recorder or bridge changes. Treat packed artifacts, Homebrew checksums, npm registry availability, and user runtime coverage as separate verification claims. Keep docs/STATUS.md and docs/README-EVIDENCE.md current with the exact commands and outcomes.

@@ -14,3 +14,7 @@ tests/fixtures/graph.json
 
 **/app-cases.json
 **/.replay-*/
+
+release/
+packages/cli/README.md
+packages/cli/docs/

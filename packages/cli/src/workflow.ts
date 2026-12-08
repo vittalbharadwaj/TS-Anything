@@ -89,7 +89,12 @@ export async function go(
   const project = await openProject(dir);
   const file = await record(
     project,
-    { seed: 42, messages: true, pinClock: true, sandbox: false },
+    {
+      seed: 42,
+      messages: true,
+      pinClock: project.config.language !== 'go',
+      sandbox: false,
+    },
     options.inputs,
   );
   await audit(repo, 'record', basename(dir), { cases: file.cases.length });
@@ -159,8 +164,10 @@ export async function go(
       continue;
     }
     await audit(repo, 'gate', basename(dir), { passed: true, round });
-    await enable(await openProject(dir));
-    log(`Enabled after round ${round}`);
+    const overlay = await enable(await openProject(dir));
+    log(
+      `Enabled after round ${round}${overlay ? ` · Go builds use -overlay=${overlay}` : ''}`,
+    );
     return { dir, enabled: true };
   }
   throw new Error(

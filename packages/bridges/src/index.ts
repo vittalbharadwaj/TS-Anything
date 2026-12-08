@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 export function switchBlock(
   name: string,
-  kind: 'python' | 'javascript',
+  kind: 'python' | 'javascript' | 'go',
   body: string,
 ): string {
   const prefix = kind === 'python' ? '#' : '//';

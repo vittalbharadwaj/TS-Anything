@@ -19,6 +19,7 @@ import {
   pythonRecorder,
   javascriptRecorder,
 } from '../../recorders/src/index.js';
+import { goRecorder } from '../../recorders/src/go.js';
 import {
   jsonFile,
   sourceFingerprint,
@@ -60,10 +61,12 @@ export async function originalOutcomes(
   const runner =
     project.config.language === 'python'
       ? pythonRecorder(project.original, project.config.python)
-      : javascriptRecorder(
-          project.original,
-          fileURLToPath(new URL('./replay-worker.js', import.meta.url)),
-        );
+      : project.config.language === 'go'
+        ? goRecorder(project.original, project.dir)
+        : javascriptRecorder(
+            project.original,
+            fileURLToPath(new URL('./replay-worker.js', import.meta.url)),
+          );
   const targets = Object.keys(project.config.targets);
   const observations = await runner.record({
     module: project.config.module,

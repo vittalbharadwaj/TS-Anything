@@ -51,7 +51,35 @@ importers:
 
   packages/bridges: {}
 
-  packages/cli: {}
+  packages/cli:
+    dependencies:
+      '@modelcontextprotocol/sdk':
+        specifier: ^1.32.2
+        version: 1.32.2(zod@3.25.76)
+      '@types/node':
+        specifier: ^20.19.0
+        version: 20.19.43
+      '@typescript-eslint/parser':
+        specifier: ^8.44.0
+        version: 8.74.0(eslint@9.39.5)(typescript@5.9.3)
+      commander:
+        specifier: ^13.1.0
+        version: 13.1.0
+      eslint:
+        specifier: ^9.36.0
+        version: 9.39.5
+      execa:
+        specifier: ^9.6.0
+        version: 9.6.1
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@20.19.43)
+      zod:
+        specifier: ^3.25.0
+        version: 3.25.76
 
   packages/core: {}
 

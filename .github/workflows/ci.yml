@@ -1,16 +1,19 @@
-name: Phase 1 checks
+name: CI
 on:
   push:
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
         node: [20, 22]
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +25,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm lint
@@ -29,3 +36,12 @@ jobs:
       - run: pnpm coverage
       - run: pnpm selftest
       - run: pnpm proof
+      - run: pnpm proof:js
+      - run: pnpm proof:go
+      - run: pnpm proof:apps
+      - run: pnpm pack:release
+      - name: Smoke test npm archive
+        shell: bash
+        run: |
+          version="$(node -p 'require("./packages/cli/package.json").version')"
+          npx --yes --package "./release/ts-anything-${version}.tgz" ts-anything --version

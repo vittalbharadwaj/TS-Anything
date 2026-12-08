@@ -138,7 +138,12 @@ export async function doctor() {
       ['--version'],
       /^Python 3\.(?:1\d|[2-9]\d)/,
     ),
-    check('Go', 'go', ['version'], /^go version go/),
+    check(
+      'Go',
+      process.env.TS_ANYTHING_GO || 'go',
+      ['version'],
+      /^go version go/,
+    ),
     process.platform === 'linux'
       ? check('bubblewrap sandbox', 'bwrap', [
           '--unshare-all',

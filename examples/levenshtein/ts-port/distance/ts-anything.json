@@ -1,0 +1,23 @@
+{
+  "source": "../../upstream",
+  "language": "go",
+  "module": ".",
+  "goFile": "levenshtein.go",
+  "targets": {
+    "ComputeDistance": [
+      {
+        "kind": "string",
+        "alphabet": "abcdefABCDEF-_98 🦉𐐨猫é",
+        "min": 4,
+        "max": 26
+      },
+      {
+        "kind": "string",
+        "alphabet": "abcdefABCDEF-_98 🦉𐐨猫é",
+        "min": 4,
+        "max": 26
+      }
+    ]
+  },
+  "casesPerTarget": 600
+}

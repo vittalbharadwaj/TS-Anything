@@ -18,6 +18,8 @@ import {
 } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
+import { generateGoOverlay } from '../../bridges/src/go.js';
+import { scanGo } from '../../recorders/src/go.js';
 import { execa } from 'execa';
 import { z } from 'zod';
 import {
@@ -74,6 +76,14 @@ export async function readReceipt(project: Project) {
 
 export async function originalEntry(project: Project): Promise<string> {
   const module = project.config.module;
+  if (project.config.language === 'go') {
+    const name = project.config.goFile;
+    if (!name) throw new Error('Configure goFile to enable a native Go bridge');
+    const path = await realpath(resolve(project.original, name));
+    if (!inside(project.original, path) || !path.endsWith('.go'))
+      throw new Error('Invalid Go source file');
+    return path;
+  }
   const candidates =
     project.config.language === 'python'
       ? [
@@ -120,6 +130,7 @@ export async function enable(project: Project) {
     './' + relative(dirname(file), path).split(sep).join('/');
   const targets = Object.keys(project.config.targets);
   let body: string;
+  let overlay: string | undefined;
   if (project.config.language === 'python') {
     const runtime = join(output, 'runtime.py');
     await writeFile(
@@ -127,6 +138,21 @@ export async function enable(project: Project) {
       pythonBridge(process.execPath, worker, relative(output, entry)),
     );
     body = pythonSwitch(useRelative(runtime), targets);
+  } else if (project.config.language === 'go') {
+    const scan = (await scanGo([file], project.dir))[0];
+    const functions =
+      scan?.functions.filter((fn) => targets.includes(fn.name)) ?? [];
+    if (functions.length !== targets.length)
+      throw new Error('Go source does not declare all configured exports');
+    overlay = await generateGoOverlay(
+      file,
+      output,
+      functions,
+      entry,
+      process.execPath,
+      worker,
+    );
+    body = `// Build this package with -overlay=${useRelative(overlay)} to select the gated TypeScript implementation.`;
   } else {
     const ast = ts.createSourceFile(
       file,
@@ -167,6 +193,7 @@ export async function enable(project: Project) {
     throw error;
   }
   await audit(repo, 'enable', basename(project.dir), { unit: receipt.unit });
+  return overlay;
 }
 
 export async function disable(project: Project) {
@@ -187,13 +214,22 @@ export async function disable(project: Project) {
   }
   await replaceSource(file, content, content.replace(state.block, ''));
   await rm(paths(project).activation, { force: true });
+  if (project.config.language === 'go')
+    await rm(join(paths(project).directory, state.artifact, 'overlay.json'), {
+      force: true,
+    });
   await audit(repo, 'disable', basename(project.dir), { unit: state.artifact });
 }
 
 async function declaredTargets(
   file: string,
-  language: 'python' | 'javascript',
+  language: 'python' | 'javascript' | 'go',
+  artifacts: string,
 ) {
+  if (language === 'go') {
+    const scan = await scanGo([file], artifacts);
+    return scan[0]?.functions.map((fn) => fn.name) ?? [];
+  }
   if (language === 'python') {
     const scanner =
       'import ast,sys,json; print(json.dumps([n.name for n in ast.parse(open(sys.argv[1], encoding="utf-8").read()).body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and not n.name.startswith("_")]))';
@@ -244,7 +280,9 @@ export async function scaffold(
       ? 'python'
       : /\.[cm]?js$/.test(extension)
         ? 'javascript'
-        : undefined;
+        : extension === '.go'
+          ? 'go'
+          : undefined;
   if (!language)
     throw new Error('Bridge requires a .py, .js, .mjs, or .cjs module');
   const name = flags.name ?? basename(original, extension);
@@ -253,7 +291,7 @@ export async function scaffold(
   const dir = join(repo, 'ts-port', name);
   const targets = flags.targets
     ? z.array(targetSchema).parse(flags.targets.split(','))
-    : await declaredTargets(original, language);
+    : await declaredTargets(original, language, join(repo, 'ts-port'));
   if (!targets.length)
     throw new Error('No callable exports found. Specify --targets.');
   const domains = flags.domains
@@ -265,13 +303,33 @@ export async function scaffold(
   await mkdir(dir);
   try {
     await mkdir(join(dir, 'src'));
+    let sourceRoot = dirname(original);
+    if (language === 'go') {
+      for (;;) {
+        if (
+          await access(join(sourceRoot, 'go.mod')).then(
+            () => true,
+            () => false,
+          )
+        )
+          break;
+        if (sourceRoot === repo)
+          throw new Error('No Go module containing this source file');
+        sourceRoot = dirname(sourceRoot);
+      }
+    }
     await writeJson(join(dir, 'ts-anything.json'), {
-      source: relative(dir, dirname(original)),
+      source: relative(dir, sourceRoot),
       language,
       module:
-        language === 'python'
-          ? basename(original, extension)
-          : basename(original),
+        language === 'go'
+          ? relative(sourceRoot, dirname(original)).split(sep).join('/') || '.'
+          : language === 'python'
+            ? basename(original, extension)
+            : basename(original),
+      ...(language === 'go'
+        ? { goFile: relative(sourceRoot, original).split(sep).join('/') }
+        : {}),
       targets: Object.fromEntries(
         targets.map((target) => [target, domains[target] ?? null]),
       ),

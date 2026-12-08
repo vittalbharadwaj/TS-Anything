@@ -3,7 +3,7 @@
 ## ADR 001 · Verify Python first
 
 Phase 1 exercises an actual language boundary. The proof suite targets all ten public functions from pyhumps 3.8.0. Its upstream archive is hash-pinned and obtained separately from this repository.
-JavaScript source support and the other CLI and agent workflows follow in later phases. Go, whole-app migration, and distribution packaging are reserved for v0.2.
+JavaScript source support and the other CLI and agent workflows follow in later phases. The initial sequence reserved Go, whole-app migration, and distribution packaging for v0.2. The approved full build moved those features into Phases 4 and 5.
 
 ## ADR 002 · Preserve graph structure and process observations
 
@@ -47,3 +47,16 @@ Phase 3 evidence on Linux: static analysis returned identical plans without impo
 - Build, lint, tests, cumulative selftest, and core coverage above 85% must pass before Phase 5. Keep command-by-command proof reproducible from the checkout.
 
 Phase 4 proof on Linux: the pinned is-docker CLI matched 3/3 exchanges as fallback fell from 3/3 to 0/3. The HTTP ledger matched 5/5 exchanges as fallback fell from 5/5 to 3/5 to 0/5. The lifted CLI reproduced exit code 2 and the lifted HTTP server served a real request with their original entry points removed. Replay rejected separate HTTP, SMTP, and database mutations. Drift detected the changed original response. Lift rejected fallback, stale evidence, and missing obligation decisions.
+
+## Phase 5 acceptance criteria
+
+- Record a versioned, SHA-256-pinned public Go utility, repeat acquisition of case bytes, and require a Go-to-TypeScript gate on at least 500 distinct cases. Execute a native Go bridge through the generated build overlay and restore the original file on disable. Reject a wrong TypeScript port and invalid or stale bridge evidence.
+- Build and run the cumulative selftests on Linux with Node 20 and 22. Keep core coverage above 85%. Include CI for Linux, macOS, and Windows, a reusable gate Action, Changesets release automation, and npm provenance.
+- Pack an installable CLI, install the tarball into a clean npm prefix, and exercise both its executable and npx. Include Docker and Homebrew distributions. Record exact commands for any unavailable platform or publication verification.
+- Complete the requested project documents, verification status, v0.1.0 checklist, and a claim-to-evidence index for the README. Commit only after the available verification and proof commands pass.
+
+Phase 5 evidence on Linux: Node 20.20.2 and 22.23.5 each passed all 13 Vitest tests and all five selftest phases. The pinned Go port matched 606/606 recorded and 32/32 fresh cases. Selftest verified a real CPU profile, the native build overlay, test-suite call capture, byte restoration, and stale switch rejection. The packed npm CLI and npx both ran locally and the installed CLI gated the JavaScript fixture. The provenance dry run passed. Docker package creation worked, and the final runtime install failed with ENOSPC. Docker execution, the remote platform matrix, Homebrew installation, and registry publication remain unverified.
+
+Vitest counts the 13 tests under tests/ and V8 measures packages/core/src/. The phase selftests, third-party proofs, CLI, recorder adapters, bridges, and MCP code are outside that coverage report. There were no Phase 2–5 changes to the measured core files or to those 13 Vitest definitions.
+
+The release workflow uses explicit dispatch. Pushing source to GitHub runs CI without starting registry publication.

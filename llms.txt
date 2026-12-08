@@ -1,0 +1,11 @@
+# ts-anything
+
+A local CLI and stdio MCP server for checking behavioral parity when porting Python, JavaScript, and Go code to TypeScript.
+
+- README.md — Installation, evidence, unit commands, and app workflow.
+- AGENTS.md — Development and verification rules.
+- docs/COMMANDS.md — Command and configuration reference.
+- docs/STATUS.md — Verified platforms, proof runtimes, and verification steps.
+- docs/README-EVIDENCE.md — Evidence behind the README claims.
+
+Install ts-anything, run `ts-anything go -- <slow command>` and finish the port until `ts-anything gate` passes.

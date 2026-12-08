@@ -15,7 +15,7 @@ const observations = z.array(
   z.object({ input: inputSchema, outcome: outcomeSchema }).strict(),
 );
 
-async function sandboxCommand(
+export async function sandboxCommand(
   python: string,
   cwd: string,
   scratch: string | undefined,

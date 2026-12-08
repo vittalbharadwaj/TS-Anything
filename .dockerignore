@@ -1,0 +1,12 @@
+.git
+**/node_modules
+**/dist
+**/coverage
+**/upstream
+**/.ts-anything-state
+**/.replay-*
+**/app-cases.json
+**/cases.json
+**/gate.json
+**/audit.jsonl
+release
