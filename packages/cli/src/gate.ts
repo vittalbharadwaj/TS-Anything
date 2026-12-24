@@ -1,6 +1,6 @@
 import { access, readdir, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, normalize } from 'node:path';
 import { execa } from 'execa';
 import ts from 'typescript';
 import {
@@ -99,7 +99,7 @@ export async function quality(
       'Gate requires strict type checking in the unit tsconfig.json',
     );
   }
-  const included = new Set(parsed.fileNames);
+  const included = new Set(parsed.fileNames.map(normalize));
   const files = await sourceFiles(project);
   if (files.some((file) => !included.has(file)))
     throw new Error(
