@@ -31,18 +31,20 @@
           <h1>ts<span>-</span>anything</h1>
           <p>
             <strong
-              >Check a TypeScript port against the program it replaces.</strong
+              >Catch behavior changes when you port Python, JavaScript or Go to
+              TypeScript.</strong
             >
-            Record a Python, JavaScript or Go function while the original still
-            runs. Replay those calls against a candidate and give reviewers a
-            concrete example of any difference, down to the error type or an
-            extra line on stderr.
           </p>
           <p>
-            You or your coding agent write the port. A passing gate proves
-            agreement on tested inputs only.
+            You or an AI agent write the TypeScript. Compare it with recorded
+            calls to the original. A passing gate proves agreement on tested
+            inputs only.
           </p>
-
+          <p>
+            All three languages are Tested. None are Verified.
+            <a href="#languages">See why</a>.
+          </p>
+          <p>Inspired by Rust Anything; not affiliated with it.</p>
           <div class="actions">
             <a href="#install">Get started <span aria-hidden="true">↓</span></a
             ><a href="#results">Read the run logs</a>
@@ -76,7 +78,7 @@
           ><a href="#evidence">Evidence</a>
         </nav>
         <article>
-          <h2 id="install">Install</h2>
+          <h2 id="install">Quick start from source</h2>
           <p>
             From a checkout, use Node 20.19+ on the 20.x line or Node 22.12+,
             pnpm 10 and Python 3.10+. Install Go 1.22+ for Go recording and the
@@ -84,28 +86,29 @@
           </p>
           <pre tabindex="0" class="sh"><code>pnpm install --frozen-lockfile
 pnpm build
-pnpm ts-anything doctor</code></pre>
+pnpm ts-anything doctor
+pnpm proof</code></pre>
           <p>
-            The local CLI runs with <code>pnpm ts-anything</code>. Use
-            <code>pnpm pack:release</code> for an npm tarball and matching
-            Homebrew and Scoop manifests. Use <code>pnpm pack:deb</code> on
-            Debian. For tested platforms, distribution limits and Docker
-            commands, see <a href="#platform-checks">verification status</a>.
+            Use a trusted checkout. The example runs third-party Python code
+            without sandboxing. Check the sandbox result in
+            <code>doctor</code> separately. See
+            <a href="#platform-checks">platform checks</a>.
           </p>
           <h2 id="try-it">Try it</h2>
           <p>
-            Run <code>pnpm proof</code> to download the pinned pyhumps 3.8.0
-            archive, verify its SHA-256, record ten exports twice and gate the
-            included TypeScript port. For an offline fixture, set
-            <code>PYHUMPS_ARCHIVE</code> to the local tarball path. Give a
-            coding agent this prompt to see a failed comparison.
+            <code>pnpm proof</code> downloads pyhumps 3.8.0, checks its SHA-256,
+            records ten exports twice and gates the supplied TypeScript port.
+            The Linux run matched 1,150 recorded and 320 fresh calls. Set
+            <code>PYHUMPS_ARCHIVE</code> to use a local tarball. After the quick
+            start, try this prompt in a disposable checkout.
           </p>
           <blockquote>
             <p>
-              Run pnpm proof. In a temporary copy of the pyhumps port, change
-              one return value. Run diff and gate, show me the first mismatching
-              input and both outputs, then restore the implementation and rerun
-              gate. Keep the recording fixed.
+              In examples/pyhumps/ts-port/humps/src/port.ts, change the
+              decamelize separator from an underscore to a hyphen. Run pnpm
+              ts-anything diff examples/pyhumps/ts-port/humps and then gate on
+              the same unit. Show the mismatch for v3Lus8B. Undo only your edit
+              and rerun gate. Leave cases.json untouched.
             </p>
           </blockquote>
           <h2 id="how-it-works">How it works</h2>

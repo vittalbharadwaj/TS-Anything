@@ -62,7 +62,13 @@ The CI workflow defines six jobs across Ubuntu, macOS and Windows with Node 20 a
 
 Chromium with JavaScript disabled passed the skip-link, section navigation, log access and page-width checks at 320, 390 and 1440 CSS pixels. All seven site logs match their source files byte for byte. Serve the folder with `python3 -m http.server 8100 --directory website`. The site includes the guide, downloadable run logs and llms.txt. Use ACCESSIBILITY.md for the manual test procedure.
 
+## GitHub launch preparation
+
+The [clean Linux quick start](runs/launch.md) matched 1,150 recorded and 320 fresh pyhumps calls. A one-line separator change failed both diff and gate with 177 mismatches. Restoring the file passed gate against the same recording. The doctor command succeeded and reported bubblewrap unavailable. See the [privacy findings](runs/launch.md#privacy-review) before sharing history.
+
 ## Not verified
+
+- **Hosted GitHub CI and visibility** — Follow the [private setup guide](GITHUB.md) only with owner permission. Check all six CI jobs on the latest commit before considering public access. No hosted run or registry publication is part of this rehearsal.
 
 - **Manual assistive technology and platform checks** — Run `python3 -m http.server 8100 --directory website`, open http://localhost:8100 with NVDA or VoiceOver, and follow the keyboard, zoom, table and screen-reader checks in ACCESSIBILITY.md.
 

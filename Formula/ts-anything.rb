@@ -3,7 +3,7 @@ class TsAnything < Formula
   homepage "https://www.npmjs.com/package/ts-anything"
   url "https://registry.npmjs.org/ts-anything/-/ts-anything-0.1.0.tgz"
   version "0.1.0"
-  sha256 "34e33dd0e05c5faf09a90edf75dd92e6cbed18db8acbb71c257984bb0ca539db"
+  sha256 "08ad67c335a27b2b6c0a52f49743333f81f4dbc25574f6138085310f5fa312a5"
   license "MIT"
 
   depends_on "node"

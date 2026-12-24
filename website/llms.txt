@@ -1,12 +1,12 @@
 # ts-anything
 
-> A local CLI and stdio MCP server for checking Python, JavaScript and Go ports to TypeScript. The developer or agent supplies the implementation. Gate proves agreement on tested inputs only.
+> A local CLI and stdio MCP server for checking Python, JavaScript and Go ports to TypeScript. You or an AI agent write the TypeScript. Gate proves agreement on tested inputs only.
 
 ## Start
 
 - Use Node 20.19+ on the 20.x line or Node 22.12+, pnpm 10, Python 3.10+ and Go 1.22+.
 - From the checkout run `pnpm install --frozen-lockfile`, `pnpm build`, then `pnpm ts-anything doctor`.
-- Try `pnpm proof` for the pinned pyhumps fixture. Run `pnpm proof:large --help` for larger fixtures.
+- Run `pnpm proof` from a trusted checkout for the pinned pyhumps fixture. It executes third-party code without sandboxing. Run `pnpm proof:large --help` for larger fixtures.
 
 ## Port a unit
 
@@ -17,7 +17,7 @@
 
 ## Evidence
 
-- All three language plugins are Tested. The large cases use generated translations or built-in codecs.
+- Python, JavaScript and Go are Tested. None are Verified. The large cases use generated translations or built-in codecs.
 - A Verified port needs 3,000+ upstream lines, an agent-written implementation, a passing gate and no built-in delegation.
 - Whole-app lift requires matching replay, zero fallback, quality checks and obligation evidence.
 - Read the documentation's Results, Languages, Limitations, and Security and privacy sections. In the checkout see docs/STATUS.md, docs/COMMANDS.md, docs/README-EVIDENCE.md and docs/runs/.

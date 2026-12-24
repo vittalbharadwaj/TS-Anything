@@ -2,27 +2,42 @@
 
 # ts-anything
 
-**Check a TypeScript port against the program it replaces.** Record a Python, JavaScript or Go function while the original still runs. Replay those calls against a candidate and give reviewers a concrete example of any difference, down to the error type or an extra line on stderr.
+**Catch behavior changes when you port Python, JavaScript or Go to TypeScript.**
 
-You or your coding agent write the port. A passing gate proves agreement on tested inputs only.
+You or an AI agent write the TypeScript. ts-anything records what the original does, runs the same calls against your port and shows where they disagree. A passing gate proves agreement on tested inputs only.
 
-## Install
+**Status** · Python, JavaScript and Go are **Tested**. **None are Verified.** The large proofs use generated translations or native codecs. See [language criteria](#languages) and [run logs](#results).
 
-From a checkout, use Node 20.19+ on the 20.x line or Node 22.12+, pnpm 10 and Python 3.10+. Install Go 1.22+ for Go recording and the complete selftest. The proof scripts use curl and tar.
+Inspired by Rust Anything; not affiliated with it.
+
+## Quick start from source
+
+Use a trusted checkout. From the repository root, you'll need Node 20.19+ on the 20.x line or Node 22.12+ on the 22.x line, pnpm 10, Python 3.10+, curl and tar. The example downloads and runs third-party Python code. Go 1.22+ is needed for Go recording and the full selftest.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm build
 pnpm ts-anything doctor
+pnpm proof
 ```
 
-The local CLI runs with `pnpm ts-anything`. Use `pnpm pack:release` for an npm tarball and matching Homebrew and Scoop manifests. Use `pnpm pack:deb` on Debian. For tested platforms, distribution limits and Docker commands, see [verification status](docs/STATUS.md).
+`doctor` reports available tools. Check its sandbox result separately. This example runs without sandboxing. `proof` checks the SHA-256 of pyhumps 3.8.0, records ten exports twice, compares the recordings byte for byte and gates the included TypeScript port. To use a local archive, set `PYHUMPS_ARCHIVE` to its path.
+
+On Linux with Node 22.23.5 and Python 3.12.14, the [quick start](docs/runs/launch.md) produced these lines.
+
+```text
+PASS recorded replay 1150/1150
+PASS fresh generated replay 320/320
+PASS gate
+```
 
 ## Try it
 
-Run `pnpm proof` to download the pinned pyhumps 3.8.0 archive, verify its SHA-256, record ten exports twice and gate the included TypeScript port. For an offline fixture, set `PYHUMPS_ARCHIVE` to the local tarball path. Give a coding agent this prompt to see a failed comparison.
+What happens if a port turns `v3Lus8B` into `v3-lus8-b` instead of `v3_lus8_b`? In a disposable checkout after the quick start, give your agent this prompt.
 
-> Run pnpm proof. In a temporary copy of the pyhumps port, change one return value. Run diff and gate, show me the first mismatching input and both outputs, then restore the implementation and rerun gate. Keep the recording fixed.
+> In examples/pyhumps/ts-port/humps/src/port.ts, change the decamelize separator from an underscore to a hyphen. Run pnpm ts-anything diff examples/pyhumps/ts-port/humps and then gate on the same unit. Show the mismatch for v3Lus8B. Undo only your edit and rerun gate. Leave cases.json untouched.
+
+See the [demo script and launch drafts](docs/LAUNCH.md), [private GitHub setup](docs/GITHUB.md) and [platform and distribution status](docs/STATUS.md).
 
 ## How it works
 
