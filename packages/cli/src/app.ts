@@ -293,9 +293,8 @@ function spawnOrigin(app: App) {
 }
 
 async function database(app: App, command: string, env: Env) {
-  const [shell, flag] =
-    process.platform === 'win32' ? ['cmd.exe', '/c'] : ['/bin/sh', '-c'];
-  const result = await execa(shell, [flag, command], {
+  const result = await execa(command, {
+    shell: true,
     cwd: app.source,
     env,
     timeout: 15_000,

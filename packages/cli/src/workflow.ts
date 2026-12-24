@@ -125,31 +125,18 @@ export async function go(
       );
       return { dir, enabled: false };
     }
-    if (process.platform === 'win32') {
-      await execa('cmd.exe', ['/d', '/s', '/c', agent], {
-        cwd: repo,
-        input: prompt,
-        timeout: 600_000,
-        maxBuffer: 8 * 1024 * 1024,
-        env: {
-          TS_ANYTHING_ROUND: String(round),
-          TS_ANYTHING_UNIT: dir,
-          TS_ANYTHING_PROMPT: promptPath,
-        },
-      });
-    } else {
-      await execa('/bin/sh', ['-c', agent], {
-        cwd: repo,
-        input: prompt,
-        timeout: 600_000,
-        maxBuffer: 8 * 1024 * 1024,
-        env: {
-          TS_ANYTHING_ROUND: String(round),
-          TS_ANYTHING_UNIT: dir,
-          TS_ANYTHING_PROMPT: promptPath,
-        },
-      });
-    }
+    await execa(agent, {
+      shell: true,
+      cwd: repo,
+      input: prompt,
+      timeout: 600_000,
+      maxBuffer: 8 * 1024 * 1024,
+      env: {
+        TS_ANYTHING_ROUND: String(round),
+        TS_ANYTHING_UNIT: dir,
+        TS_ANYTHING_PROMPT: promptPath,
+      },
+    });
     try {
       const current = await currentCases(await openProject(dir));
       const diff = await replay(project, current.cases, current.capture);
