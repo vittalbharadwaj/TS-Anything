@@ -159,7 +159,8 @@ export type App = {
   state: string;
 };
 
-export async function openApp(dir: string): Promise<App> {
+export async function openApp(input: string): Promise<App> {
+  const dir = await realpath(input);
   const repo = dirname(dirname(dir));
   const raw = await readFile(join(dir, 'app.json'), 'utf8');
   const value = config.parse(JSON.parse(raw));
