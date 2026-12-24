@@ -52,31 +52,39 @@ All three correct clock ports matched 16/16 calls. The targeted run rejected 12 
 
 These are Vitest V8 measurements. CLI selftest and proof subprocesses run separately. [Per-file coverage and package totals](runs/b-coverage.log)
 
+## Phase C distribution
+
+The Linux amd64 build produced an 18,214,072-byte Debian package. Docker reported 595,192,784 bytes for the multi-stage image. Running `docker run --rm ts-anything:phase-c --version` printed `0.1.0` as the image's default user. The three distribution checks rejected a changed archive, a bad Homebrew digest and a bad Scoop digest. [Phase C run details](runs/phase-c.md)
+
+The CI workflow defines six jobs across Ubuntu, macOS and Windows with Node 20 and 22. The Linux Node 22 job also exercises Debian packaging and Docker. The package manifests use the current CLI version (0.1.0 during v0.2 development) and the SHA-256 of the same npm tarball. Regenerate both manifests whenever the archive changes.
+
 ## Not verified
 
-| Target                                 | Current scope and exact check                                                                                                                                                                                                                                                                                                          |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Successful Linux sandbox recording     | The Cloud host rejects nested bubblewrap user namespace setup. On a Linux host with bubblewrap, run `pnpm build`, `pnpm ts-anything doctor`, and `pnpm proof --sandbox`. Expect a successful recording and proof.                                                                                                                      |
-| Successful macOS sandbox recording     | On macOS with sandbox-exec, Node, pnpm, Python, and Go, run `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm ts-anything doctor`, and `pnpm proof --sandbox`.                                                                                                                                                                     |
-| macOS and Windows matrix               | With Node 20 and 22, Python, Go, and pnpm installed, run the steps in .github/workflows/ci.yml on each host. The native recording sandbox has no Windows backend.                                                                                                                                                                      |
-| GitHub Actions hosted release          | Push to the intended repository and confirm all six CI jobs succeed. Run the Release workflow there after configuring trusted publishing and confirming the intended version.                                                                                                                                                          |
-| Docker distribution                    | **Not verified.** The build verified the pinned Go archive and packed the CLI. The final runtime dependency installation failed with `ENOSPC`. See Docker commands below.                                                                                                                                                              |
-| Homebrew installation                  | After npm publishes the exact release archive, run `brew install --build-from-source Formula/ts-anything.rb`, `ts-anything --version`, and `brew test ts-anything`.                                                                                                                                                                    |
-| npm publishing and provenance          | Configure the npm trusted publisher for .github/workflows/release.yml. Run the release workflow and check `npm view ts-anything@0.1.0 version` and the provenance section on the npm package page. The registry currently returns an old unpublished-name record. Publishing rights have to be confirmed by an authorized npm account. |
-| End-to-end IDE and agent client launch | On a workstation with the five clients installed, run `ts-anything setup .`, open the trusted project in each client, and call its `analyze` MCP tool. Project config generation and SDK stdio communication are exercised locally.                                                                                                    |
+### Platform and installation checks
 
-## Docker commands
-
-Run on a Docker host with room for both build stages.
+Use a clean checkout with the prerequisites in AGENTS.md. Run these common steps before testing package managers.
 
 ```sh
-docker build -t ts-anything:0.1.0 .
-docker run --rm ts-anything:0.1.0 --version
-docker run --rm ts-anything:0.1.0 selftest
+pnpm install --frozen-lockfile
+pnpm build
+pnpm pack:release
+pnpm selftest:dist
 ```
 
-For a configured proxy requiring its CA, use this build command.
+- **Hosted CI, macOS and Windows** — On a pushed branch with Actions enabled, run `gh workflow run ci.yml --ref "$(git branch --show-current)"` and `gh run list --workflow ci.yml --limit 1`, then `gh run watch RUN_ID --exit-status` with the returned ID. Check all six jobs.
+- **Homebrew** — After publishing the exact npm tarball used to generate the formula, run `brew tap-new ts-anything/local`, `cp release/ts-anything.rb "$(brew --repo ts-anything/local)/Formula/"`, `brew install --build-from-source ts-anything/local/ts-anything` and `brew test ts-anything/local/ts-anything`.
+- **Scoop** — After publishing the same archive, in Windows PowerShell run `scoop install .\release\ts-anything.json`, `ts-anything --version` and `scoop uninstall ts-anything`.
+- **Debian system install and native arm64 build** — On a disposable Debian machine with an OS-managed supported Node package, run `pnpm pack:deb`, `sudo apt install ./release/ts-anything_$(node -p 'require("./packages/cli/package.json").version')_$(dpkg --print-architecture).deb`, `ts-anything --version` and `sudo apt remove ts-anything`. Repeat on arm64.
+- **Full Docker selftest and arm64 image** — Run the following on native amd64 and arm64 hosts. Add `--secret id=proxy_ca,src="$CODEX_PROXY_CERT"` to the build if your proxy requires a CA.
 
 ```sh
-docker build --secret id=proxy_ca,src="$CODEX_PROXY_CERT" -t ts-anything:0.1.0 .
+docker build --progress=plain -t ts-anything:phase-c .
+docker run --rm ts-anything:phase-c --version
+docker run --rm ts-anything:phase-c selftest
 ```
+
+### Sandbox, release and integration checks
+
+- **Linux and macOS isolation** — On Linux with bubblewrap or macOS with sandbox-exec, run `pnpm ts-anything doctor` and `pnpm proof --sandbox`. The earlier Linux host rejected nested namespace creation. Windows has no recording sandbox backend.
+- **Hosted release, registry access and provenance** — After confirming package ownership, the release version and npm trusted publisher configuration, an authorized maintainer can publish with `gh workflow run release.yml --ref main`. Check `gh run list --workflow release.yml --limit 1`, `gh run watch RUN_ID --exit-status` and `npm view ts-anything@0.1.0 version dist.integrity dist.attestations` for that version.
+- **IDE launches** — On a machine with the clients installed, run `pnpm ts-anything setup .`, open the trusted project in each client and call its MCP `analyze` tool with the checkout path. The local tests cover SDK communication and configuration generation.

@@ -1,0 +1,11 @@
+Package: ts-anything
+Version: @VERSION@
+Section: devel
+Priority: optional
+Architecture: @ARCH@
+Maintainer: Local package builder <root@localhost>
+Depends: nodejs (>= 20.19), nodejs (<< 21) | nodejs (>= 22.12)
+Recommends: python3, golang-go (>= 2:1.22)
+Suggests: bubblewrap
+Description: Record source behavior and verify TypeScript ports
+ Compares original and candidate behavior on recorded calls and fresh probes.

@@ -21,29 +21,18 @@ const filename = `${manifest.name}-${manifest.version}.tgz`;
 const bytes = await readFile(join(directory, filename));
 const sha = createHash('sha256').update(bytes).digest('hex');
 await writeFile(join(directory, filename + '.sha256'), `${sha}  ${filename}\n`);
-const formula = [
-  'class TsAnything < Formula',
-  '  desc "Record source behavior and verify TypeScript ports"',
-  '  homepage "https://www.npmjs.com/package/ts-anything"',
-  `  url "https://registry.npmjs.org/ts-anything/-/${filename}"`,
-  `  sha256 "${sha}"`,
-  '  license "MIT"',
-  '',
-  '  depends_on "node"',
-  '  depends_on "python@3.12"',
-  '  depends_on "go"',
-  '',
-  '  def install',
-  '    system "npm", "pack", "--pack-destination", buildpath',
-  `    system "npm", "install", "--global", "--no-audit", "--prefix", libexec, buildpath/"${filename}"`,
-  '    bin.install_symlink libexec/"bin/ts-anything"',
-  '  end',
-  '',
-  '  test do',
-  `    assert_match "${manifest.version}", shell_output("#{bin}/ts-anything --version")`,
-  '  end',
-  'end',
-  '',
-].join('\n');
-await writeFile(join(directory, 'ts-anything.rb'), formula);
+const url = `https://registry.npmjs.org/${manifest.name}/-/${filename}`;
+for (const [template, output] of [
+  ['homebrew.rb.in', 'ts-anything.rb'],
+  ['scoop.json.in', 'ts-anything.json'],
+]) {
+  const content = await readFile(join(root, 'packaging', template), 'utf8');
+  await writeFile(
+    join(directory, output),
+    content
+      .replaceAll('@VERSION@', manifest.version)
+      .replaceAll('@URL@', url)
+      .replaceAll('@SHA256@', sha),
+  );
+}
 console.log(`Packed ${filename} · SHA-256 ${sha}`);

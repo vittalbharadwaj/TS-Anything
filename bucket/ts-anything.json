@@ -1,0 +1,19 @@
+{
+  "version": "0.1.0",
+  "description": "Record source behavior and verify TypeScript ports",
+  "homepage": "https://www.npmjs.com/package/ts-anything",
+  "license": "MIT",
+  "url": "https://registry.npmjs.org/ts-anything/-/ts-anything-0.1.0.tgz",
+  "hash": "b8a306a5ee7cc1ac4e39c84d0c34fc43179e3ad979d80c79c1dd12ad719c198b",
+  "depends": "nodejs-lts",
+  "suggest": { "Python recorder": "python", "Go recorder": "go" },
+  "extract_dir": "package",
+  "installer": {
+    "script": [
+      "& npm.cmd install --prefix $dir --omit=dev --no-package-lock --no-audit --no-fund",
+      "if ($LASTEXITCODE -ne 0) { throw 'npm install failed' }",
+      "Set-Content -Encoding Ascii -Path (Join-Path $dir 'ts-anything.cmd') -Value '@node \"%~dp0dist\\index.js\" %*'"
+    ]
+  },
+  "bin": "ts-anything.cmd"
+}

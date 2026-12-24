@@ -10,3 +10,7 @@
 **/gate.json
 **/audit.jsonl
 release
+packages/cli/README.md
+packages/cli/LICENSE
+packages/cli/docs
+packages/cli/llms.txt

@@ -79,3 +79,11 @@ The clarified authorship rule excludes mechanically translated implementations f
 - Publish V8 coverage for every workspace package with the measurement boundary, retain core coverage above 85%, and pass build, lint, tests and cumulative selftest.
 
 Phase B Linux results: each correct clock port matched 16/16 inputs. All 36 mutated ports failed recorded replay. Four more ports passed replay and failed source inspection. Stability checking is opt-in because repeating a workload can repeat its side effects. The seeded case-file tests, oversized-file check and worker failure tests are part of the cumulative selftest. All 19 Vitest tests passed. Core line coverage was 458/460 (99.56%), and the all-package Vitest line coverage was 14.26%. See the [results and command logs](docs/runs/phase-b.md).
+
+## v0.2 Phase C acceptance criteria
+
+Require six OS/Node jobs, matching distribution checksums, a native Debian build, a Docker CLI smoke run, and passing build, lint, tests and selftest. Record remaining platform checks in docs/STATUS.md.
+
+The Linux amd64 Docker build produced a 595,192,784-byte image. The Docker CLI and the extracted Debian CLI both printed 0.1.0. Build, lint and 19 Vitest tests passed. The manifest selftest rejected all three planted errors. Use the release archive generated with the reviewed source and regenerate the formula and Scoop manifest together. [Phase C evidence](docs/runs/phase-c.md)
+
+The cumulative selftest passed, including 12 rejected mutations for each of Python, JavaScript and Go. The worker crash, timeout and unstable-capture checks retained prior evidence.

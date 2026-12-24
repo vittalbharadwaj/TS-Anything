@@ -19,6 +19,8 @@
     "proof:js": "node scripts/proof-js.mjs",
     "proof:apps": "node scripts/proof-apps.mjs",
     "proof:go": "node scripts/proof-go.mjs",
+    "pack:deb": "sh packaging/debian/build.sh",
+    "selftest:dist": "node scripts/selftest-dist.mjs",
     "pack:release": "node scripts/pack-release.mjs",
     "release:publish": "node scripts/publish-release.mjs",
     "proof:large": "node scripts/proof-large.mjs"

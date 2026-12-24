@@ -1,0 +1,22 @@
+class TsAnything < Formula
+  desc "Record source behavior and verify TypeScript ports"
+  homepage "https://www.npmjs.com/package/ts-anything"
+  url "@URL@"
+  version "@VERSION@"
+  sha256 "@SHA256@"
+  license "MIT"
+
+  depends_on "node"
+  depends_on "python@3.12"
+  depends_on "go"
+
+  def install
+    system "npm", "pack", "--pack-destination", buildpath
+    system "npm", "install", "--global", "--no-audit", "--prefix", libexec, buildpath/"ts-anything-@VERSION@.tgz"
+    bin.install_symlink libexec/"bin/ts-anything"
+  end
+
+  test do
+    assert_match "@VERSION@", shell_output("#{bin}/ts-anything --version")
+  end
+end

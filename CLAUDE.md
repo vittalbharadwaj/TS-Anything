@@ -36,3 +36,7 @@ Verified requires a 3,000+ line third-party project, an agent-authored port impl
 ## v0.2 hardening
 
 Run `pnpm selftest --phase B` to exercise the mutation gates, recorder failures and adversarial source checks. Run the cumulative selftest before committing the phase. Use `record --check-stability` when repeat execution of the original and any supplied tests is appropriate. The original runs twice and may repeat side effects. Use `pnpm coverage` for the per-file and per-package Vitest report.
+
+## v0.2 distribution
+
+Generate all three distribution formats from the built CLI. Use `pnpm pack:release`, `pnpm selftest:dist`, and on Debian `pnpm pack:deb`. See verification commands in docs/STATUS.md.

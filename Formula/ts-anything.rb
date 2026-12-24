@@ -2,7 +2,8 @@ class TsAnything < Formula
   desc "Record source behavior and verify TypeScript ports"
   homepage "https://www.npmjs.com/package/ts-anything"
   url "https://registry.npmjs.org/ts-anything/-/ts-anything-0.1.0.tgz"
-  sha256 "f1e63c30a3ec661f835911945da44b3c39ec20d018ee35e9a09d251649b3b8d1"
+  version "0.1.0"
+  sha256 "b8a306a5ee7cc1ac4e39c84d0c34fc43179e3ad979d80c79c1dd12ad719c198b"
   license "MIT"
 
   depends_on "node"

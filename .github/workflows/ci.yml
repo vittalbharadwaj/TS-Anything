@@ -3,6 +3,7 @@ on:
   push:
   pull_request:
   workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -45,3 +46,13 @@ jobs:
         run: |
           version="$(node -p 'require("./packages/cli/package.json").version')"
           npx --yes --package "./release/ts-anything-${version}.tgz" ts-anything --version
+      - run: pnpm selftest:dist
+      - name: Build native Debian package
+        if: runner.os == 'Linux' && matrix.node == 22
+        run: pnpm pack:deb
+      - name: Exercise Linux container
+        if: runner.os == 'Linux' && matrix.node == 22
+        run: |
+          docker build -t ts-anything:ci .
+          docker run --rm ts-anything:ci --version
+          docker run --rm ts-anything:ci selftest
