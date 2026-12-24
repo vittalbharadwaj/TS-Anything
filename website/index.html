@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ts-anything · TypeScript porting guide</title>
+    <meta
+      name="description"
+      content="Record Python, JavaScript and Go behavior, compare TypeScript ports, and inspect real gate and replay results."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="guide.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="#main"
+          ><img src="mark.svg" width="36" height="36" alt="" />ts-anything</a
+        >
+        <nav aria-label="Quick links">
+          <a href="#results">Results</a
+          ><a href="#unit-migration-commands">Commands</a
+          ><a href="llms.txt">llms.txt →</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="hero">
+        <div>
+          <h1>ts<span>-</span>anything</h1>
+          <p>
+            <strong
+              >Check a TypeScript port against the program it replaces.</strong
+            >
+            Record a Python, JavaScript or Go function while the original still
+            runs. Replay those calls against a candidate and give reviewers a
+            concrete example of any difference, down to the error type or an
+            extra line on stderr.
+          </p>
+          <p>
+            You or your coding agent write the port. A passing gate proves
+            agreement on tested inputs only.
+          </p>
+
+          <div class="actions">
+            <a href="#install">Get started <span aria-hidden="true">↓</span></a
+            ><a href="#results">Read the run logs</a>
+          </div>
+        </div>
+        <aside aria-label="Recorded gate output">
+          <div class="title">Snowball · Python → TypeScript</div>
+          <pre tabindex="0"><code><span>$</span> pnpm proof:large snowball
+
+<b>PASS</b> recorded replay 12176/12176
+<b>PASS</b> fresh generated replay 64/64
+<b>PASS</b> tsc --noEmit
+<b>PASS</b> ESLint
+<b>PASS</b> Vitest
+<b>PASS</b> gate</code></pre>
+          <a href="runs/a-snowball-vocabulary.txt">Full output →</a>
+        </aside>
+      </div>
+      <div class="layout">
+        <nav class="guide" aria-label="In this guide">
+          <strong>In this guide</strong><a href="#install">Install</a
+          ><a href="#try-it">Try it</a><a href="#how-it-works">How it works</a
+          ><a href="#results">Results</a><a href="#languages">Languages</a
+          ><a href="#port-one-of-your-own-modules">Port a module</a
+          ><a href="#limitations">Limitations</a
+          ><a href="#security-and-privacy">Security &amp; privacy</a
+          ><a href="#unit-migration-commands">Commands</a
+          ><a href="#work-with-a-coding-agent">Coding agents</a
+          ><a href="#move-a-whole-application">Whole apps</a
+          ><a href="#platform-checks">Platform checks</a
+          ><a href="#evidence">Evidence</a>
+        </nav>
+        <article>
+          <h2 id="install">Install</h2>
+          <p>
+            From a checkout, use Node 20.19+ on the 20.x line or Node 22.12+,
+            pnpm 10 and Python 3.10+. Install Go 1.22+ for Go recording and the
+            complete selftest. The proof scripts use curl and tar.
+          </p>
+          <pre tabindex="0" class="sh"><code>pnpm install --frozen-lockfile
+pnpm build
+pnpm ts-anything doctor</code></pre>
+          <p>
+            The local CLI runs with <code>pnpm ts-anything</code>. Use
+            <code>pnpm pack:release</code> for an npm tarball and matching
+            Homebrew and Scoop manifests. Use <code>pnpm pack:deb</code> on
+            Debian. For tested platforms, distribution limits and Docker
+            commands, see <a href="#platform-checks">verification status</a>.
+          </p>
+          <h2 id="try-it">Try it</h2>
+          <p>
+            Run <code>pnpm proof</code> to download the pinned pyhumps 3.8.0
+            archive, verify its SHA-256, record ten exports twice and gate the
+            included TypeScript port. For an offline fixture, set
+            <code>PYHUMPS_ARCHIVE</code> to the local tarball path. Give a
+            coding agent this prompt to see a failed comparison.
+          </p>
+          <blockquote>
+            <p>
+              Run pnpm proof. In a temporary copy of the pyhumps port, change
+              one return value. Run diff and gate, show me the first mismatching
+              input and both outputs, then restore the implementation and rerun
+              gate. Keep the recording fixed.
+            </p>
+          </blockquote>
+          <h2 id="how-it-works">How it works</h2>
+          <ol type="1">
+            <li>
+              <strong>Record</strong> calls from explicit inputs, generated
+              domains or instrumented tests. Capture return values, errors and
+              both output streams.
+            </li>
+            <li>
+              <strong>Compare</strong> the TypeScript exports with those
+              observations. Use the smallest failing example to refine the
+              implementation.
+            </li>
+            <li>
+              <strong>Gate</strong> the candidate with recorded replay, source
+              checks, fresh inputs where available, strict TypeScript, ESLint
+              and Vitest. The receipt is bound to the source, configuration,
+              tests, cases and port.
+            </li>
+            <li>
+              <strong>Switch</strong> a unit after a passing gate. For an app,
+              wire one route at a time and count how many requests still reach
+              the original.
+            </li>
+          </ol>
+          <h2 id="results">Results</h2>
+          <p>
+            These Linux runs cover the APIs named below. Each fixture links to
+            its full run log. Timings are median batch milliseconds across three
+            rounds, including runtime startup, serialization and Go build work.
+            They describe those runs only.
+          </p>
+          <div
+            class="scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Scrollable table"
+          >
+            <table>
+              <thead>
+                <tr class="header">
+                  <th>Source and run log</th>
+                  <th style="text-align: right">Recorded matches</th>
+                  <th style="text-align: right">Fresh matches</th>
+                  <th style="text-align: right">Original / port ms</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="odd">
+                  <td>
+                    <a href="runs/a-snowball-vocabulary.txt"
+                      >Python · Snowball 3.0.1</a
+                    >
+                  </td>
+                  <td style="text-align: right">12,176/12,176</td>
+                  <td style="text-align: right">64/64</td>
+                  <td style="text-align: right">8,839.422 / 4,665.262</td>
+                </tr>
+                <tr class="even">
+                  <td>
+                    <a href="runs/a-pako-release.txt"
+                      >JavaScript · pako 2.1.0</a
+                    >
+                  </td>
+                  <td style="text-align: right">10,064/10,064</td>
+                  <td style="text-align: right">32/32</td>
+                  <td style="text-align: right">6,190.759 / 4,725.589</td>
+                </tr>
+                <tr class="odd">
+                  <td>
+                    <a href="runs/a-go-stemmers-vocabulary.txt"
+                      >Go · Snowball v0.9.0</a
+                    >
+                  </td>
+                  <td style="text-align: right">18,264/18,264</td>
+                  <td style="text-align: right">96/96</td>
+                  <td style="text-align: right">3,251.209 / 2,583.344</td>
+                </tr>
+                <tr class="even">
+                  <td>
+                    <a href="runs/a-brotli-release.txt">Go · Brotli v1.1.1</a>
+                  </td>
+                  <td style="text-align: right">5,064/5,064</td>
+                  <td style="text-align: right">32/32</td>
+                  <td style="text-align: right">3,370.110 / 2,180.065</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div
+            class="scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Scrollable table"
+          >
+            <table>
+              <thead>
+                <tr class="header">
+                  <th>Application and run log</th>
+                  <th style="text-align: right">Recorded matches</th>
+                  <th style="text-align: right">Fallback before lift</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="odd">
+                  <td><a href="runs/a-base58-02.txt">base58 2.1.1 CLI</a></td>
+                  <td style="text-align: right">5,000/5,000</td>
+                  <td style="text-align: right">5,000 → 0</td>
+                </tr>
+                <tr class="even">
+                  <td>
+                    <a href="runs/a-range-04.txt">RangeHTTPServer 1.4.0</a>
+                  </td>
+                  <td style="text-align: right">5,000/5,000</td>
+                  <td style="text-align: right">5,000 → 0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Both lifted applications served a call with the original entry point
+            removed. Use <code>pnpm proof:large --help</code> to choose a
+            fixture and <code>pnpm proof:large range</code> to reproduce the
+            static-file HTTP run. The large proofs require Python 3.12+ and Node
+            22. The small pyhumps proof matched 1,150 recorded and 320 fresh
+            calls.
+          </p>
+          <p>
+            The deliberately delayed Python-to-TypeScript control ran slower.
+            Its median batch took 331.042 ms against 129.474 ms for the
+            original. The
+            <a href="runs/c-selftest.txt">selftest log</a> includes the
+            three-round measurement and the behavioral mutations. See the
+            <a href="#evidence">evidence index</a> for the checks behind these
+            claims.
+          </p>
+          <h2 id="languages">Languages</h2>
+          <div
+            class="scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Scrollable table"
+          >
+            <table>
+              <thead>
+                <tr class="header">
+                  <th>Source</th>
+                  <th>Status</th>
+                  <th>Scope of the large proof</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="odd">
+                  <td>Python</td>
+                  <td>Tested</td>
+                  <td>
+                    English and Serbian stemming from compiler-generated
+                    Snowball state machines
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td>JavaScript</td>
+                  <td>Tested</td>
+                  <td>
+                    Mechanically translated pako compression and Node zlib
+                    decompression
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td>Go</td>
+                  <td>Tested</td>
+                  <td>
+                    French, Portuguese and Spanish Snowball translations and
+                    Node zlib Brotli decoding
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <strong>Verified</strong> requires a passing third-party project of
+            at least 3,000 source lines, an agent-authored implementation and no
+            delegation of the algorithm to a built-in. All three languages are
+            <strong>Tested</strong>. The translated implementations and native
+            wrappers fall outside that verification rule.
+          </p>
+          <h2 id="port-one-of-your-own-modules">
+            Port one of your own modules
+          </h2>
+          <p>
+            Create
+            <code>&lt;repo&gt;/ts-port/&lt;unit&gt;/ts-anything.json</code> and
+            the TypeScript file
+            <code>&lt;repo&gt;/ts-port/&lt;unit&gt;/src/port.ts</code>. The
+            original and TypeScript modules export functions of the same names.
+            For example, a repository with
+            <code>original/converter.py</code> and a <code>scale</code> function
+            can use this configuration.
+          </p>
+          <pre tabindex="0" class="json"><code>{
+  &quot;source&quot;: &quot;../../original&quot;,
+  &quot;module&quot;: &quot;converter&quot;,
+  &quot;port&quot;: &quot;src/port.ts&quot;,
+  &quot;casesPerTarget&quot;: 64,
+  &quot;targets&quot;: {
+    &quot;scale&quot;: [{ &quot;kind&quot;: &quot;integer&quot;, &quot;min&quot;: -100, &quot;max&quot;: 100 }]
+  }
+}</code></pre>
+          <p>
+            Each target lists a domain for each positional parameter. Supported
+            domains are an integer range, a string alphabet and length range, or
+            <code>{ "kind": "pick", "values": [...] }</code>. An empty array
+            generates calls with no parameters. A <code>null</code> domain uses
+            only supplied or test-suite cases. The unit needs a strict
+            <code>tsconfig.json</code> that includes its implementation, an
+            ESLint flat config available to the unit, and a Vitest suite.
+          </p>
+          <pre
+            tabindex="0"
+            class="sh"
+          ><code>pnpm ts-anything record /path/to/repo/ts-port/unit --inputs ./inputs.json --pin-clock
+pnpm ts-anything diff /path/to/repo/ts-port/unit
+pnpm ts-anything gate /path/to/repo/ts-port/unit</code></pre>
+          <p>
+            An inputs file is an array such as
+            <code>[{ "target": "scale", "args": [7] }]</code>. To capture calls
+            made by the original's test suite, use
+            <code
+              >record &lt;pkg&gt; --from-tests -- python -m unittest
+              discover</code
+            >
+            or another Python module or script supported by the interpreter
+            configured for the unit. Add <code>--messages</code> when error text
+            is part of the API contract. Error types and both output streams are
+            always compared. Each successful gate writes a content-bound
+            <code>gate.json</code> alongside <code>cases.json</code>.
+          </p>
+          <h2 id="limitations">Limitations</h2>
+          <ul>
+            <li>
+              Case files preserve graphs, including cycles and aliases, and
+              distinguish null, undefined, NaN, signed zero, and BigInt. They
+              also support timezone-aware millisecond dates, bytes, maps, and
+              sets. Python has no undefined value. Python set ordering follows
+              the capture runtime. String-key dictionaries follow JavaScript
+              property enumeration rules. Tuples are represented as arrays.
+            </li>
+            <li>
+              Graphs exclude functions, class instances, accessors, symbols,
+              sparse arrays, and opaque runtime handles. Python maps and sets
+              must have hashable decoded keys or members. A TypeScript
+              implementation belongs under <code>src/</code> and is loaded as
+              ESM.
+            </li>
+            <li>
+              Test capture instruments configured synchronous module exports.
+              Test setup, external processes, keyword-only calls, and
+              asynchronous activity outside the call are outside the replay
+              model. Unit replay compares returns, thrown error types, and
+              per-call output. Native writes that bypass Node's streams fail the
+              replay protocol.
+            </li>
+            <li>
+              Clock pinning covers wall-clock timestamps and the shared
+              <code>random.random()</code> / <code>Math.random()</code> stream.
+              OS entropy, monotonic clocks, third-party random generators, and
+              scheduling can still vary. The result covers the cases exercised
+              against the specific revisions. The source check detects common
+              forms of pasted answers and the gate probes additional inputs when
+              the generator can supply them.
+            </li>
+          </ul>
+          <h2 id="security-and-privacy">Security and privacy</h2>
+          <p>
+            The CLI stores recordings and audit data locally. Arguments, stdout,
+            stderr, exception messages and HTTP exchanges can all contain
+            credentials or personal data. Review the files before sharing them.
+            An agent command or a program you run can make its own network
+            requests. Use <code>record --check-stability</code> only when the
+            original and its tests can safely run twice.
+          </p>
+          <p>
+            The tool executes the source, candidate, and local quality
+            configuration. Use trusted projects.
+            <code>record --sandbox</code> requires bubblewrap on Linux or
+            sandbox-exec on macOS and fails closed on backend errors. It applies
+            a read-only source mount or write restrictions, network isolation,
+            and CPU and wall-clock limits to Python recording. For a sandboxed
+            recording the gate also requires isolation for fresh Python probes.
+            TypeScript replay and quality commands run as local subprocesses.
+          </p>
+          <h2 id="unit-migration-commands">Unit migration commands</h2>
+          <div
+            class="scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Scrollable table"
+          >
+            <table>
+              <thead>
+                <tr class="header">
+                  <th>Command</th>
+                  <th>What it does</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="odd">
+                  <td>
+                    <code>record &lt;pkg&gt;</code> /
+                    <code>diff &lt;pkg&gt;</code>
+                  </td>
+                  <td>Capture observations or compare the candidate</td>
+                </tr>
+                <tr class="even">
+                  <td><code>gate &lt;pkg&gt;</code></td>
+                  <td>Require matching behavior and passing quality checks</td>
+                </tr>
+                <tr class="odd">
+                  <td>
+                    <code>analyze &lt;repo&gt;</code> /
+                    <code>profile &lt;repo&gt;</code>
+                  </td>
+                  <td>Rank source units or measure a workload</td>
+                </tr>
+                <tr class="even">
+                  <td><code>go</code> / <code>rules</code></td>
+                  <td>Run agent rounds or record project guidance</td>
+                </tr>
+                <tr class="odd">
+                  <td>
+                    <code>setup</code> / <code>doctor</code> / <code>mcp</code>
+                  </td>
+                  <td>
+                    Configure clients, check runtimes or start the stdio server
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td><code>app</code> / <code>obligations</code></td>
+                  <td>
+                    Record, wire, replay, check obligations, lift or detect
+                    drift
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td><code>selftest</code></td>
+                  <td>Run the built-in positive and negative controls</td>
+                </tr>
+                <tr class="even">
+                  <td><code>bridge &lt;repo&gt; &lt;source-file&gt;</code></td>
+                  <td>
+                    Creates a unit with TypeScript stubs and local quality
+                    configuration
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td>
+                    <code>enable &lt;pkg&gt;</code> /
+                    <code>disable &lt;pkg&gt;</code>
+                  </td>
+                  <td>
+                    Applies or removes one switch in the original module after
+                    gate
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td><code>fuzz &lt;pkg&gt;</code></td>
+                  <td>
+                    Replays newly generated cases and saves inputs that disagree
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td><code>bench &lt;pkg&gt;</code></td>
+                  <td>
+                    Measures the median batch time for each implementation,
+                    including original runtime and toolchain overhead
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td><code>report &lt;pkg&gt;</code></td>
+                  <td>Writes a Markdown report and pull request card</td>
+                </tr>
+                <tr class="odd">
+                  <td><code>map [repo]</code> / <code>log [repo]</code></td>
+                  <td>Reads unit status and the append-only audit</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            JavaScript supports ESM and CommonJS calls. Go exposes package-level
+            functions, with a native switch through Go build overlays. For a
+            JavaScript test entry script, use
+            <code>record &lt;pkg&gt; --from-tests -- node tests.mjs</code>.
+            In-place switching supports named ESM function declarations and
+            CommonJS exports. The Python in-place adapter accepts positional,
+            unaliased JSON data and forwards output and exceptions. Direct
+            record and replay also support the case file's graph values. A
+            switch deploys the compiled revision attested by the gate receipt.
+          </p>
+          <p>
+            Run <code>pnpm proof:go</code> for the pinned Go library. Run
+            <code>pnpm proof:js</code> to reproduce the
+            <code>escape-string-regexp@5.0.0</code> result. The archive is
+            SHA-256 pinned and can be supplied locally with
+            <code>ESCAPE_ARCHIVE</code>.
+          </p>
+          <h2 id="work-with-a-coding-agent">Work with a coding agent</h2>
+          <pre
+            tabindex="0"
+            class="sh"
+          ><code>pnpm ts-anything analyze /path/to/repo
+pnpm ts-anything profile /path/to/repo -- python workload.py
+pnpm ts-anything rules /path/to/repo --add &quot;Preserve the public error type&quot;
+pnpm ts-anything go --repo /path/to/repo --agent &quot;your-local-agent&quot; -- python workload.py</code></pre>
+          <p>
+            <code>analyze</code> parses source files without loading the
+            application. <code>profile</code> executes the supplied workload and
+            reports measured in-repository function time.
+            <code>go</code> selects a sampled export, scaffolds and records it,
+            sends each agent round the current prompt and corrections, and
+            switches it on only after a passing gate. Provide
+            <code>--domains</code> or <code>--inputs</code> when a generator
+            cannot be inferred safely from a signature. The default cap is three
+            rounds. When an agent command is absent, <code>go</code> saves the
+            prompt to the unit.
+          </p>
+          <p>
+            <code>setup [repo]</code> adds the local stdio MCP server to project
+            configuration for Claude Code, Codex, Cursor, Gemini CLI, and
+            OpenCode. Use <code>--client</code> to select one.
+            <code>mcp</code> starts the server directly and
+            <code>doctor</code> checks runtimes and OS sandbox availability.
+          </p>
+          <h2 id="move-a-whole-application">Move a whole application</h2>
+          <p>
+            Create <code>&lt;repo&gt;/ts-port/&lt;app&gt;/app.json</code> with a
+            <code>kind</code> of <code>cli</code> or <code>http</code> and an
+            <code>original</code> executable and argument array. The command
+            runs from <code>source</code>, which defaults to the repository
+            root. HTTP originals listen on the loopback port supplied in
+            <code>PORT</code> or <code>TS_ANYTHING_PORT</code>. Each isolated
+            recording has its own <code>TS_ANYTHING_STATE</code> directory.
+          </p>
+          <pre
+            tabindex="0"
+            class="sh"
+          ><code>pnpm ts-anything app record /path/to/ts-port/app --inputs scenarios.json
+pnpm ts-anything app front-door /path/to/ts-port/app
+pnpm ts-anything app wire /path/to/ts-port/app &#39;GET /items&#39;
+pnpm ts-anything app replay /path/to/ts-port/app
+pnpm ts-anything obligations /path/to/repo --check
+pnpm ts-anything app lift /path/to/ts-port/app</code></pre>
+          <p>
+            Implement the generated <code>src/app.ts</code> handler before
+            wiring it. CLI cases supply argv and optional base64 stdin. HTTP
+            cases supply a method, local path, headers, and optional base64
+            body. <code>app front-door --serve</code> runs the same routing
+            logic for live traffic. When a route is wired, the request executes
+            only in that handler. Before lift, an unwired request uses the
+            original.
+          </p>
+          <p>
+            Use <code>--effects http,smtp</code> to capture HTTP calls and SMTP
+            messages with local fixtures, and
+            <code>--db-dump &lt;command&gt;</code> to compare exact bytes after
+            each interaction. <code>app drift</code> reruns the original against
+            the baseline. Lift requires a current, fully matching replay with
+            zero fallback, passing source and quality checks, and obligation
+            coverage or an ADR-backed waiver. Each obligation family requires an
+            explicit attestation. Static inventory is approximate and the
+            attestation records the reviewer’s assessment of completeness.
+          </p>
+          <p>
+            Run <code>pnpm proof:apps</code> to exercise a small CLI and HTTP
+            fixture, including drift detection and refusal to lift while
+            fallback remains.
+          </p>
+          <h2 id="platform-checks">Platform checks</h2>
+          <p>
+            The Linux amd64 image and extracted Debian CLI both printed
+            <code>0.1.0</code>. The checks below remain unverified.
+          </p>
+          <ul>
+            <li>
+              <strong>Manual assistive technology and platform checks</strong> —
+              Run <code>python3 -m http.server 8100 --directory website</code>,
+              open http://localhost:8100 with NVDA or VoiceOver, and follow the
+              keyboard, zoom, table and screen-reader checks in the
+              accessibility guide.
+            </li>
+          </ul>
+          <h3 id="platform-and-installation-checks">
+            Platform and installation checks
+          </h3>
+          <p>
+            Use a clean checkout with the prerequisites in AGENTS.md. Run these
+            common steps before testing package managers.
+          </p>
+          <pre tabindex="0" class="sh"><code>pnpm install --frozen-lockfile
+pnpm build
+pnpm pack:release
+pnpm selftest:dist</code></pre>
+          <ul>
+            <li>
+              <strong>Hosted CI, macOS and Windows</strong> — On a pushed branch
+              with Actions enabled, run
+              <code
+                >gh workflow run ci.yml --ref "$(git branch
+                --show-current)"</code
+              >
+              and <code>gh run list --workflow ci.yml --limit 1</code>, then
+              <code>gh run watch RUN_ID --exit-status</code> with the returned
+              ID. Check all six jobs.
+            </li>
+            <li>
+              <strong>Homebrew</strong> — After publishing the exact npm tarball
+              used to generate the formula, run
+              <code>brew tap-new ts-anything/local</code>,
+              <code
+                >cp release/ts-anything.rb "$(brew --repo
+                ts-anything/local)/Formula/"</code
+              >,
+              <code
+                >brew install --build-from-source
+                ts-anything/local/ts-anything</code
+              >
+              and <code>brew test ts-anything/local/ts-anything</code>.
+            </li>
+            <li>
+              <strong>Scoop</strong> — After publishing the same archive, in
+              Windows PowerShell run
+              <code>scoop install .\release\ts-anything.json</code>,
+              <code>ts-anything --version</code> and
+              <code>scoop uninstall ts-anything</code>.
+            </li>
+            <li>
+              <strong>Debian system install and native arm64 build</strong> — On
+              a disposable Debian machine with an OS-managed supported Node
+              package, run <code>pnpm pack:deb</code>,
+              <code
+                >sudo apt install ./release/ts-anything_$(node -p
+                'require("./packages/cli/package.json").version')_$(dpkg
+                --print-architecture).deb</code
+              >, <code>ts-anything --version</code> and
+              <code>sudo apt remove ts-anything</code>. Repeat on arm64.
+            </li>
+            <li>
+              <strong>Full Docker selftest and arm64 image</strong> — Run the
+              following on native amd64 and arm64 hosts. Add
+              <code>--secret id=proxy_ca,src="$CODEX_PROXY_CERT"</code> to the
+              build if your proxy requires a CA.
+            </li>
+          </ul>
+          <pre
+            tabindex="0"
+            class="sh"
+          ><code>docker build --progress=plain -t ts-anything:phase-c .
+docker run --rm ts-anything:phase-c --version
+docker run --rm ts-anything:phase-c selftest</code></pre>
+          <h3 id="sandbox-release-and-integration-checks">
+            Sandbox, release and integration checks
+          </h3>
+          <ul>
+            <li>
+              <strong>Linux and macOS isolation</strong> — On Linux with
+              bubblewrap or macOS with sandbox-exec, run
+              <code>pnpm ts-anything doctor</code> and
+              <code>pnpm proof --sandbox</code>. The earlier Linux host rejected
+              nested namespace creation. Windows has no recording sandbox
+              backend.
+            </li>
+            <li>
+              <strong>Hosted release, registry access and provenance</strong> —
+              After confirming package ownership, the release version and npm
+              trusted publisher configuration, an authorized maintainer can
+              publish with <code>gh workflow run release.yml --ref main</code>.
+              Check <code>gh run list --workflow release.yml --limit 1</code>,
+              <code>gh run watch RUN_ID --exit-status</code> and
+              <code
+                >npm view ts-anything@0.1.0 version dist.integrity
+                dist.attestations</code
+              >
+              for that version.
+            </li>
+            <li>
+              <strong>IDE launches</strong> — On a machine with the clients
+              installed, run <code>pnpm ts-anything setup .</code>, open the
+              trusted project in each client and call its MCP
+              <code>analyze</code> tool with the checkout path. The local tests
+              cover SDK communication and configuration generation.
+            </li>
+          </ul>
+
+          <h2 id="evidence">Evidence</h2>
+          <p>
+            This index maps the public feature and result claims to repeatable
+            checks. Observed results are in DECISIONS.md. Platform and registry
+            claims are qualified in STATUS.md.
+          </p>
+          <div
+            class="scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Scrollable table"
+          >
+            <table>
+              <thead>
+                <tr class="header">
+                  <th>README claim</th>
+                  <th>Evidence</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="odd">
+                  <td>Local parser, recorder, replay, and agent workflow</td>
+                  <td>
+                    Unit recorder and executable integration tests. Selftest
+                    runs subprocesses with local fixture paths. The MCP
+                    transport uses stdio.
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td>No telemetry and local case files, reports, and audit</td>
+                  <td>
+                    CLI, recorders, and MCP entry points in packages/. Proof
+                    scripts retrieve pinned public archives explicitly.
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td>Python, JavaScript, and Go parity claims</td>
+                  <td>
+                    <code>pnpm proof</code>, <code>pnpm proof:js</code>, and
+                    <code>pnpm proof:go</code>. Each repeats recording, checks
+                    distinct calls, compares the port, and gates it.
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td>
+                    Special values, graphs, aliases, excluded values, and
+                    deterministic files
+                  </td>
+                  <td>
+                    tests/graph.test.ts, tests/cases.test.ts,
+                    tests/fixtures/graph.json, tests/python.test.ts, and repeat
+                    recording in the proof scripts.
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td>
+                    Output, thrown errors, test-suite capture, and clock pinning
+                  </td>
+                  <td>
+                    tests/python.test.ts and selftest phases 1, 2, and 5. The Go
+                    clock and native bridge boundaries are in COMMANDS.md.
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td>
+                    Gate typecheck, ESLint, Vitest, stub, suppression, and
+                    copied-answer checks
+                  </td>
+                  <td>
+                    Selftest phase 1 runs the positive control and plants
+                    behavior and source mutations. Its replay assertions cover
+                    exact fixture data.
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td>
+                    Bridge, enablement, reversible switches, and stale evidence
+                    rejection
+                  </td>
+                  <td>
+                    Selftest phases 2 and 5 run the original entry points and
+                    check stale or modified switches and byte-level restoration.
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td>Fuzz, bench, reports, map, and append-only audit</td>
+                  <td>
+                    Selftest phase 2 plants 12 novel wrong behaviors in each
+                    unit, measures the deliberately slow port, and asserts
+                    receipt and audit results.
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td>
+                    Static analysis, real profiling, persistent rules, bounded
+                    rounds, and agent gating
+                  </td>
+                  <td>
+                    Selftest phase 3 uses import failure bait, an exercised
+                    input workload, an incorrect first port and a repaired
+                    second port, and a separate exhausted run.
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td>Five client configs, doctor, and MCP</td>
+                  <td>
+                    Selftest phase 3 checks repeated setup and conflict refusal,
+                    probes runtimes, and connects a real MCP SDK client to the
+                    stdio server.
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td>CLI and HTTP replay, fallback counts, lift, and drift</td>
+                  <td>
+                    <code>pnpm proof:apps</code> and selftest phase 4. The proof
+                    runs both final entry points with their originals removed.
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td>HTTP, SMTP, database comparisons, and obligation ADRs</td>
+                  <td>
+                    Selftest phase 4 checks the captured effects and rejects
+                    changing each one. It rejects uncovered and stale lift
+                    evidence and exercises decisions with emitted ADRs.
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td>Build from source and npm/npx distribution</td>
+                  <td>
+                    Frozen pnpm lockfile, local build checks,
+                    <code>pnpm pack:release</code>, and clean-prefix package
+                    smoke. Publication availability remains in STATUS.md.
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td>
+                    Docker, Homebrew, release and reusable gate automation
+                  </td>
+                  <td>
+                    Dockerfile, Formula/ts-anything.rb, action.yml, and
+                    .github/workflows. Observed and outstanding distribution
+                    checks are in STATUS.md.
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td>Supported build runtimes and proof prerequisites</td>
+                  <td>
+                    engines in package.json, pnpm 10 lockfile install, the
+                    pinned archive scripts, and Linux builds and selftests on
+                    Node 20.20.2 and 22.23.5.
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td>Python result and input counts</td>
+                  <td>
+                    proof.mjs recorded 760 seeded and 390 supplied calls across
+                    ten pyhumps 3.8.0 exports. Gate matched 1,150 recorded and
+                    320 fresh calls. Two case files matched byte-for-byte.
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td>JavaScript and Go proof counts</td>
+                  <td>
+                    proof-js.mjs matched 609 recorded and 32 fresh calls.
+                    proof-go.mjs matched 606 recorded and 32 fresh calls. Both
+                    use SHA-256-checked archives and identical repeat
+                    recordings.
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td>Input domains, strict unit config, and case receipts</td>
+                  <td>
+                    Zod schemas, generator tests, and the proof fixtures bind
+                    the current source, inputs, and port. Selftest phases 1 and
+                    2 exercise rejection.
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td>ESM and CommonJS calls and switches</td>
+                  <td>
+                    Phase 2 verifies a named ESM export. A CommonJS
+                    default-export smoke passed 64 recorded and 32 fresh cases,
+                    switched the original entry point, and restored the original
+                    bytes.
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td>Go overlays, JSON bridge limits, and clock limits</td>
+                  <td>
+                    Selftest phase 5 verifies Go build overlays and byte
+                    restoration. The Go and Python bridge transport and clock
+                    adapters define the supported inputs.
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td>Sandbox behavior and supported backends</td>
+                  <td>
+                    Recorder launchers and the negative startup test verify
+                    fail-closed behavior. Successful OS isolation remains listed
+                    in STATUS.md.
+                  </td>
+                </tr>
+                <tr class="even">
+                  <td>App request format and routing rules</td>
+                  <td>
+                    app-model.ts and app.ts define the local inputs and route
+                    selection. Selftest phase 4 exercises live HTTP, fallback,
+                    and the lifted app with the original removed.
+                  </td>
+                </tr>
+                <tr class="odd">
+                  <td>App result and fallback counts</td>
+                  <td>
+                    The pinned is-docker CLI matched 3/3 with fallback 3/3 →
+                    0/3. The HTTP ledger matched 5/5 with fallback 5/5 → 3/5 →
+                    0/5.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <span>ts-anything · MIT</span><a href="accessibility.txt">Accessibility</a
+      ><a href="#main">Back to top ↑</a>
+    </footer>
+  </body>
+</html>

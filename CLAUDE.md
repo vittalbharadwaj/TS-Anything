@@ -40,3 +40,7 @@ Run `pnpm selftest --phase B` to exercise the mutation gates, recorder failures 
 ## v0.2 distribution
 
 Generate all three distribution formats from the built CLI. Use `pnpm pack:release`, `pnpm selftest:dist`, and on Debian `pnpm pack:deb`. See verification commands in docs/STATUS.md.
+
+## v0.2 documentation
+
+Keep the static guide and root README in sync. Copy the current llms.txt to website/llms.txt, check links and log contents, and use the keyboard and viewport checks in ACCESSIBILITY.md. Use the exact captured numbers in docs/runs/. Generate installer checksums from the final packed archive after documentation changes.

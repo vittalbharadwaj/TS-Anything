@@ -27,3 +27,14 @@ This index maps the public feature and result claims to repeatable checks. Obser
 | Sandbox behavior and supported backends                                             | Recorder launchers and the negative startup test verify fail-closed behavior. Successful OS isolation remains listed in STATUS.md.                                              |
 | App request format and routing rules                                                | app-model.ts and app.ts define the local inputs and route selection. Selftest phase 4 exercises live HTTP, fallback, and the lifted app with the original removed.              |
 | App result and fallback counts                                                      | The pinned is-docker CLI matched 3/3 with fallback 3/3 → 0/3. The HTTP ledger matched 5/5 with fallback 5/5 → 3/5 → 0/5.                                                        |
+
+## v0.2 evidence
+
+| Claim                                    | Reproduction and record                                                                                                                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language labels and authored code        | [Line counts, generators and wrappers](runs/phase-a.md) and [verification rule](STATUS.md)                                                                                      |
+| Four unit fixture counts and timings     | Run `pnpm proof:large` with `snowball`, `pako`, `go-stemmers` or `brotli`. [Recorded matches, fresh probes and full logs](runs/phase-a.md)                                      |
+| CLI and HTTP fallback and lift           | [base58 CLI](runs/a-base58-02.log) and [RangeHTTPServer](runs/a-range-04.log) both include a call after removing the original.                                                  |
+| Negative controls and slower batch       | [Cumulative selftest](runs/c-selftest.log) and [mutation definitions](runs/phase-b.md)                                                                                          |
+| Archive checks, Docker and Debian        | [Phase C run](runs/phase-c.md) and [remaining platform checks](STATUS.md)                                                                                                       |
+| Recording side effects and local storage | The record command and recorder adapters launch the workload. Gate and record write local files. The [security policy](../SECURITY.md) describes what to review before sharing. |

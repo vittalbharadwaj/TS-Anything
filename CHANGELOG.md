@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased · v0.2
+
+- Added six pinned third-party proofs with run logs, translation provenance and fallback measurements.
+- Added repeat-capture checks, bounded JSON reads, source checks for encoded answers and a 36-port mutation suite.
+- Extended the six-job CI matrix with distribution checks. Added Scoop and Debian packaging and a multi-stage Docker build.
+- Published a static guide in the checkout, agent instructions and an accessibility test procedure.
+
 ## 0.1.0
 
 - Record and compare Python, JavaScript, and Go units with seeded inputs and typed case files.

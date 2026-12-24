@@ -1,0 +1,19 @@
+snowballstemmer 3.0.1 SHA-256 6d5eeeec8e9f84d4d56b847692bacf79bc2c8e90c7f80ca4444ff8b6f2e52895
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 /workspace/ts-anything/proofs/v02/snowball/translate.py /workspace/ts-anything/.replay-large-r07avixk/upstream/src/snowballstemmer /workspace/ts-anything/.replay-large-r07avixk/ts-port/snowball/src
+Upstream production source (physical lines): 4560 basestemmer.py, among.py, english_stemmer.py, serbian_stemmer.py
+$ node /workspace/ts-anything/proofs/v02/corpus.mjs snowball /workspace/ts-anything/.replay-large-r07avixk/supplied.json
+english: 1024 sampled vocabulary entries; SHA-256 9e44b83e85d8b9c41ed40a0dd0d17a3ca9e7eb3a04683992982e7834f96ebc0f
+serbian: 1024 sampled vocabulary entries; SHA-256 7d821d0493b07c579509a6cd478a1a93c7c68e614f39462e209c7373d2993ccb
+$ node /workspace/ts-anything/packages/cli/dist/index.js record /workspace/ts-anything/.replay-large-r07avixk/ts-port/snowball --inputs /workspace/ts-anything/.replay-large-r07avixk/supplied.json --seed 4919
+Recorded 12176 cases (128 generated, 12048 given, 0 from tests)
+12174 distinct recorded calls
+$ node /workspace/ts-anything/packages/cli/dist/index.js gate /workspace/ts-anything/.replay-large-r07avixk/ts-port/snowball
+PASS recorded replay 12176/12176
+PASS source checks (any, suppressions, stubs, recorded-answer literals)
+PASS fresh generated replay 64/64
+PASS tsc --noEmit
+PASS ESLint
+PASS Vitest
+PASS gate
+$ node /workspace/ts-anything/packages/cli/dist/index.js bench /workspace/ts-anything/.replay-large-r07avixk/ts-port/snowball --rounds 3
+Median per batch (12176 cases, 3 rounds, process startup included): original 8839.422 ms, port 4665.262 ms; port faster (0.528× original time)

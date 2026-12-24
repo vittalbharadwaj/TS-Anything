@@ -87,3 +87,9 @@ Require six OS/Node jobs, matching distribution checksums, a native Debian build
 The Linux amd64 Docker build produced a 595,192,784-byte image. The Docker CLI and the extracted Debian CLI both printed 0.1.0. Build, lint and 19 Vitest tests passed. The manifest selftest rejected all three planted errors. Use the release archive generated with the reviewed source and regenerate the formula and Scoop manifest together. [Phase C evidence](docs/runs/phase-c.md)
 
 The cumulative selftest passed, including 12 rejected mutations for each of Python, JavaScript and Go. The worker crash, timeout and unstable-capture checks retained prior evidence.
+
+## v0.2 Phase D acceptance criteria
+
+Provide a README and a standalone static site with the same setup, prompt, command reference, scope, language labels, privacy guidance and six linked large-proof logs. Check local links and compare the embedded logs with the original files. Exercise keyboard navigation and narrow and wide layouts. Include agent guidance, an original mark, accessibility and contributor guidance, change history, license, issue forms and a pull request template. Keep untested distribution and accessibility claims explicit.
+
+The documentation site works without client-side JavaScript. Its 11 guide sections follow the README, and the six large-proof logs and cumulative selftest log ship with the site. Chromium exercised keyboard skip navigation, the results link and the pako log at 320, 390 and 1440 CSS pixels. Manual screen-reader and platform checks remain in docs/STATUS.md. The release version stays at 0.1.0 until the pending minor Changeset is applied.

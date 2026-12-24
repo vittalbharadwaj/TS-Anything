@@ -58,7 +58,13 @@ The Linux amd64 build produced an 18,214,072-byte Debian package. Docker reporte
 
 The CI workflow defines six jobs across Ubuntu, macOS and Windows with Node 20 and 22. The Linux Node 22 job also exercises Debian packaging and Docker. The package manifests use the current CLI version (0.1.0 during v0.2 development) and the SHA-256 of the same npm tarball. Regenerate both manifests whenever the archive changes.
 
+## Phase D documentation
+
+Chromium with JavaScript disabled passed the skip-link, section navigation, log access and page-width checks at 320, 390 and 1440 CSS pixels. All seven site logs match their source files byte for byte. Serve the folder with `python3 -m http.server 8100 --directory website`. The site includes the guide, downloadable run logs and llms.txt. Use ACCESSIBILITY.md for the manual test procedure.
+
 ## Not verified
+
+- **Manual assistive technology and platform checks** — Run `python3 -m http.server 8100 --directory website`, open http://localhost:8100 with NVDA or VoiceOver, and follow the keyboard, zoom, table and screen-reader checks in ACCESSIBILITY.md.
 
 ### Platform and installation checks
 
