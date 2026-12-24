@@ -23,7 +23,9 @@ export async function phase2Selftest(log: (line: string) => void) {
     return result.stdout;
   }
   try {
+    // Use LF for the fixture and its switched Python caller, just like Node.
     const py =
+      'import sys\nsys.stdout.reconfigure(newline="\\n")\n' +
       'def add(value):\n    if value < 0: raise ValueError("negative")\n    print("call", value)\n    return value + 1\n';
     const js =
       'export function add(value) { if (value < 0) throw new RangeError("negative"); console.log("call", value); return value + 1; }\n';

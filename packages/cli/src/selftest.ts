@@ -14,6 +14,10 @@ const require = createRequire(import.meta.url);
 const original = `
 import datetime, random, sys
 
+# Match the Node fixture's LF output even on Windows.
+sys.stdout.reconfigure(newline="\\n")
+sys.stderr.reconfigure(newline="\\n")
+
 def clock():
     return [datetime.datetime.now(datetime.timezone.utc), random.random()]
 
@@ -56,6 +60,12 @@ const behavior = [
   ],
   ['lost stdout', "console.log('out', value);", '', '/stdout'],
   ['lost stderr', "console.error('err', value);", '', '/stderr'],
+  [
+    'changed stderr newline',
+    "console.error('err', value);",
+    "console.error('err', value + '\\r');",
+    '/stderr',
+  ],
   ['changed signed zero', ', -0,', ', 0,', '/result/value/'],
   ['changed NaN', 'Number.NaN', 'null', '/result/value/'],
   ['changed shape', "state: 'ready'", "status: 'ready'", '/result/value/'],
