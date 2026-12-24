@@ -44,3 +44,7 @@ Generate all three distribution formats from the built CLI. Use `pnpm pack:relea
 ## v0.2 documentation
 
 Keep the static guide and root README in sync. Copy the current llms.txt to website/llms.txt, check links and log contents, and use the keyboard and viewport checks in ACCESSIBILITY.md. Use the exact captured numbers in docs/runs/. Generate installer checksums from the final packed archive after documentation changes.
+
+## GitHub launch
+
+Keep the source quick start and [demo evidence](docs/runs/launch.md) together. Rehearse the intentional edit in a disposable copy and keep the recording fixed. Follow docs/GITHUB.md for private setup and docs/LAUNCH.md for draft copy. Get owner approval before uploading or changing visibility. A language stays Tested until its authorship and verification criteria are met.

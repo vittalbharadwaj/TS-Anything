@@ -1,5 +1,7 @@
 # README claims and evidence
 
+The [launch rehearsal](runs/launch.md) covers the README quick start, the intentional separator regression and recovery on a fixed recording.
+
 This index maps the public feature and result claims to repeatable checks. Observed results are in DECISIONS.md. Platform and registry claims are qualified in STATUS.md.
 
 | README claim                                                                        | Evidence                                                                                                                                                                        |
