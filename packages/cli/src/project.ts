@@ -105,6 +105,7 @@ export async function packageDirectory(pkg: string): Promise<string> {
 }
 
 export async function openProject(dir: string): Promise<Project> {
+  dir = await realpath(dir);
   const path = join(dir, 'ts-anything.json');
   const contents = await readFile(path, 'utf8');
   const config = configSchema.parse(JSON.parse(contents));

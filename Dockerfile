@@ -24,7 +24,7 @@ RUN --mount=type=secret,id=proxy_ca \
     if [ -f /run/secrets/proxy_ca ]; then export CURL_CA_BUNDLE=/run/secrets/proxy_ca; fi; \
     curl -fsSL "https://go.dev/dl/go1.27.4.linux-$TARGETARCH.tar.gz" -o /tmp/go.tar.gz; \
     printf '%s  %s\n' "$digest" /tmp/go.tar.gz | sha256sum -c -; \
-    tar -xzf /tmp/go.tar.gz -C /usr/local --exclude='go/test' --exclude='go/doc' --exclude='go/api'; \
+    tar -xzf /tmp/go.tar.gz -C /usr/local --exclude='go/test' --exclude='go/api'; \
     rm /tmp/go.tar.gz; apt-get purge -y --auto-remove curl; apt-get clean; rm -rf /var/lib/apt/lists/*; \
     mkdir -p /work; chown node:node /work; ln -s /opt/ts-anything/dist/index.js /usr/local/bin/ts-anything
 COPY --from=build /opt/ts-anything /opt/ts-anything

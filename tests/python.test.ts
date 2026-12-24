@@ -54,7 +54,7 @@ test('observes Python file-descriptor output, errors and graph values', async ()
   expect(normal?.outcome).toEqual({
     result: { kind: 'return', value: encode('hello!') },
     stdout: 'b3V0AA==',
-    stderr: 'bGluZQo=',
+    stderr: process.platform === 'win32' ? 'bGluZQ0K' : 'bGluZQo=',
   });
   expect(failure?.outcome.result).toEqual({
     kind: 'throw',
