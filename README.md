@@ -14,6 +14,8 @@ You or an AI agent write the TypeScript. ts-anything records what the original d
 
 Inspired by Rust Anything; not affiliated with it.
 
+[▶ Watch the 45-second demo](https://vittalbharadwaj.github.io/TS-Anything/#demo)
+
 ## Quick start from source
 
 Use a trusted checkout. From the repository root, you'll need Node 20.19+ on the 20.x line or Node 22.12+ on the 22.x line, pnpm 10, Python 3.10+, curl and tar. The example downloads and runs third-party Python code. Go 1.22+ is needed for Go recording and the full selftest.
