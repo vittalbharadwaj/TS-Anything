@@ -1,5 +1,12 @@
 import { equal, match } from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  realpath,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +16,7 @@ import { goEnvironment, goExecutable } from '../../recorders/src/go.js';
 const cli = fileURLToPath(new URL('./index.js', import.meta.url));
 
 export async function phase5Selftest(log: (line: string) => void) {
-  const root = await mkdtemp(join(tmpdir(), 'tsa-phase5-'));
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'tsa-phase5-')));
   const source =
     'package fixture\n\nfunc Count(value int) int { return value*2+1 }\n//go:noinline\nfunc Busy(value int) int { for i:=0;i<30000000;i++{value=value*31^i};return value }\n';
   const unit = join(root, 'ts-port', 'count');
