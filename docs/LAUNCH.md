@@ -1,6 +1,6 @@
 # Launch kit
 
-Keep the repository private until the [GitHub checklist](GITHUB.md) is complete. Replace `[repo]` with the public repository URL and check it in a signed-out browser before posting. Use the project's own mark and a recording of the demo below. Hide terminal prompts, usernames and unrelated tabs.
+Check the public repository in a signed-out browser before posting. Keep private details out of screenshots.
 
 ## GitHub description
 
@@ -38,11 +38,11 @@ I’m sharing ts-anything, a local tool for checking a rewrite against a working
 
 Python, JavaScript and Go are Tested. None are Verified. A passing gate covers only the inputs exercised. The repository includes a demo you can break and repair yourself.
 
-Which behavior would you check first in a migration? [repo]
+Which behavior would you check first in a migration? https://github.com/vittalbharadwaj/TS-Anything
 
 ## X
 
-One line changed underscores to hyphens. 177 of 1,150 calls disagreed. ts-anything compares Python, JavaScript or Go with TypeScript you or an AI agent write. A pass covers tested inputs only. Try the demo from source. [repo]
+One line changed underscores to hyphens. 177 of 1,150 calls disagreed. ts-anything compares Python, JavaScript or Go with TypeScript you or an AI agent write. A pass covers tested inputs only. Try the demo from source. https://github.com/vittalbharadwaj/TS-Anything
 
 ## dev.to
 
@@ -50,7 +50,7 @@ One line changed underscores to hyphens. 177 of 1,150 calls disagreed. ts-anythi
 
 When a port looks right, I want a concrete input that can prove me wrong. Here’s one from pyhumps, a Python library for converting names between cases.
 
-Run the README quick start in a disposable checkout of [repo]. The last command, `pnpm proof`, checks the upstream archive hash, records ten Python exports twice and tests an included TypeScript port.
+Run the README quick start in a disposable checkout of https://github.com/vittalbharadwaj/TS-Anything. The last command, `pnpm proof`, checks the upstream archive hash, records ten Python exports twice and tests an included TypeScript port.
 
 In `examples/pyhumps/ts-port/humps/src/port.ts`, change the separator in `decamelize` from `_` to `-`. Save it, keep the original recording and run `pnpm ts-anything diff examples/pyhumps/ts-port/humps`.
 
@@ -64,7 +64,7 @@ Inspired by Rust Anything; not affiliated with it.
 
 **Show HN: ts-anything – Replay Python, JavaScript and Go calls against TypeScript**
 
-Submit [repo] as the URL. Suggested first comment follows.
+Submit https://github.com/vittalbharadwaj/TS-Anything as the URL. Suggested first comment follows.
 
 I built this to answer a question during a rewrite. Can I give a reviewer the exact input where the new code behaves differently?
 
@@ -73,3 +73,13 @@ The quick start records pyhumps and checks an included port. Change one separato
 You or an AI agent write the TypeScript. Python, JavaScript and Go are Tested. None are Verified because the large proofs use generated translations or built-in codecs. Passing only establishes agreement on exercised inputs. The tool executes project code, so start with a trusted checkout.
 
 I’d appreciate examples where replay missed an important difference, especially around errors or side effects.
+
+## Reddit
+
+**What edge cases would you test in a Python to TypeScript port?**
+
+I built ts-anything to compare a rewrite with the original. In my pyhumps test I deliberately replaced an underscore with a hyphen. Both versions still returned strings, but 177 of the 1,150 recorded calls disagreed. One example was `v3Lus8B`, which became `v3-lus8-b` instead of `v3_lus8_b`.
+
+You or an agent write the TypeScript. The tool replays calls locally. A pass only covers those inputs. Which cases have surprised you during a migration?
+
+[Try the example](https://github.com/vittalbharadwaj/TS-Anything#quick-start-from-source)

@@ -97,3 +97,7 @@ The documentation site works without client-side JavaScript. Its 11 guide sectio
 ## GitHub launch preparation
 
 Use a source checkout as the entry point. The local pyhumps gate matched 1,150 recorded and 320 fresh calls. An underscore-to-hyphen edit broke 177 recorded cases and restoring the line passed with the same recording. Preserve the existing MIT license and upstream notices. Document history exposure without rewriting it. Require review of all six hosted CI jobs before a public launch. See [rehearsal and privacy findings](docs/runs/launch.md).
+
+## Public launch rehearsal
+
+On Linux with Node 22.23.5, changing the pyhumps separator from underscore to hyphen left 973 of 1,150 recorded calls matching. Both diff and gate exited 1. Restoring the port with unchanged cases passed 1,150 recorded and 320 fresh calls. This checks the included port only.

@@ -48,3 +48,7 @@ Keep the static guide and root README in sync. Copy the current llms.txt to webs
 ## GitHub launch
 
 Keep the source quick start and [demo evidence](docs/runs/launch.md) together. Rehearse the intentional edit in a disposable copy and keep the recording fixed. Follow docs/GITHUB.md for private setup and docs/LAUNCH.md for draft copy. Get owner approval before uploading or changing visibility. A language stays Tested until its authorship and verification criteria are met.
+
+## Public launch rehearsal
+
+On Linux with Node 22.23.5, changing the pyhumps separator from underscore to hyphen left 973 of 1,150 recorded calls matching. Both diff and gate exited 1. Restoring the port with unchanged cases passed 1,150 recorded and 320 fresh calls. This checks the included port only.

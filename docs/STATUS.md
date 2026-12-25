@@ -100,3 +100,7 @@ docker run --rm ts-anything:phase-c selftest
 - **Linux and macOS isolation** — On Linux with bubblewrap or macOS with sandbox-exec, run `pnpm ts-anything doctor` and `pnpm proof --sandbox`. The earlier Linux host rejected nested namespace creation. Windows has no recording sandbox backend.
 - **Hosted release, registry access and provenance** — After confirming package ownership, the release version and npm trusted publisher configuration, an authorized maintainer can publish with `gh workflow run release.yml --ref main`. Check `gh run list --workflow release.yml --limit 1`, `gh run watch RUN_ID --exit-status` and `npm view ts-anything@0.1.0 version dist.integrity dist.attestations` for that version.
 - **IDE launches** — On a machine with the clients installed, run `pnpm ts-anything setup .`, open the trusted project in each client and call its MCP `analyze` tool with the checkout path. The local tests cover SDK communication and configuration generation.
+
+## Public launch rehearsal
+
+On Linux with Node 22.23.5, changing the pyhumps separator from underscore to hyphen left 973 of 1,150 recorded calls matching. Both diff and gate exited 1. Restoring the port with unchanged cases passed 1,150 recorded and 320 fresh calls. This checks the included port only.

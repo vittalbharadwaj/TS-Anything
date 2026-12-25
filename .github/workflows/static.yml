@@ -2,10 +2,10 @@ name: Deploy static content to Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: ['main']
     paths:
-      - "website/**"
-      - ".github/workflows/static.yml"
+      - 'website/**'
+      - '.github/workflows/static.yml'
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: 'pages'
   cancel-in-progress: false
 
 jobs:
