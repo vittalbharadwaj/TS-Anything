@@ -2,6 +2,8 @@
 
 # ts-anything
 
+[![CI](https://github.com/vittalbharadwaj/TS-Anything/actions/workflows/ci.yml/badge.svg)](https://github.com/vittalbharadwaj/TS-Anything/actions/workflows/ci.yml)
+
 **Catch behavior changes when you port Python, JavaScript or Go to TypeScript.**
 
 You or an AI agent write the TypeScript. ts-anything records what the original does, runs the same calls against your port and shows where they disagree. A passing gate proves agreement on tested inputs only.
