@@ -1,5 +1,6 @@
 export const ledger = String.raw`
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 from pathlib import Path
 from urllib.request import Request, urlopen
 from smtplib import SMTP
@@ -9,6 +10,11 @@ database = Path(os.environ["TS_ANYTHING_STATE"]) / "ledger.json"
 
 def load():
     return json.loads(database.read_text()) if database.exists() else []
+
+class LocalServer(ThreadingHTTPServer):
+    def server_bind(self):
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
 
 class Ledger(BaseHTTPRequestHandler):
     server_version = "ledger"
@@ -44,7 +50,7 @@ class Ledger(BaseHTTPRequestHandler):
                 smtp.sendmail("ledger@example.test", ["ops@example.test"], "Subject: Item\r\n\r\n" + label + "\r\n")
         self.finish_with(201, label)
 
-ThreadingHTTPServer(("127.0.0.1", int(os.environ["TS_ANYTHING_PORT"])), Ledger).serve_forever()
+LocalServer(("127.0.0.1", int(os.environ["TS_ANYTHING_PORT"])), Ledger).serve_forever()
 `;
 
 export const ledgerPort = String.raw`
