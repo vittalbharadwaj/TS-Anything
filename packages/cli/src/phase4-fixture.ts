@@ -2,7 +2,7 @@ export const ledger = String.raw`
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from socketserver import TCPServer
 from pathlib import Path
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, ProxyHandler
 from smtplib import SMTP
 import json, os
 
@@ -43,10 +43,10 @@ class Ledger(BaseHTTPRequestHandler):
         database.write_text(json.dumps(current, ensure_ascii=False, separators=(",", ":")))
         address = os.environ.get("TS_ANYTHING_HTTP")
         if address:
-            urlopen(Request(address + "/items", data=label.encode(),
+            build_opener(ProxyHandler({})).open(Request(address + "/items", data=label.encode(),
                             headers={"Content-Type": "text/plain"}, method="POST"), timeout=2).close()
         if os.environ.get("TS_ANYTHING_SMTP_PORT"):
-            with SMTP(os.environ["TS_ANYTHING_SMTP_HOST"], int(os.environ["TS_ANYTHING_SMTP_PORT"]), timeout=2) as smtp:
+            with SMTP(os.environ["TS_ANYTHING_SMTP_HOST"], int(os.environ["TS_ANYTHING_SMTP_PORT"]), local_hostname="ledger", timeout=2) as smtp:
                 smtp.sendmail("ledger@example.test", ["ops@example.test"], "Subject: Item\r\n\r\n" + label + "\r\n")
         self.finish_with(201, label)
 
